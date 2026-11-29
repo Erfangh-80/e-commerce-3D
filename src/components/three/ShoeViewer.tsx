@@ -152,12 +152,13 @@ type Props = {
   activePart: PartCode | null;
   onPickPart?: (p: PartCode) => void;
   onLoaded?: (info: { loadMs: number; meshCount: number }) => void;
+  onError?: (message: string) => void;
   spin?: boolean;
   /** on-screen height of the shoe in metres — grows with the selected size */
   targetHeight?: number;
 };
 
-function ShoeRig({ url, parts, colors, mode, activePart, onPickPart, onLoaded, spin, targetHeight = 0.13 }: Props) {
+function ShoeRig({ url, parts, colors, mode, activePart, onPickPart, onLoaded, onError, spin, targetHeight = 0.13 }: Props) {
   const { wrapper, map, error, loadMs } = useShoeModel(url, parts, targetHeight);
   const controls = useRef<any>(null);
   const { invalidate } = useThree();
@@ -168,6 +169,10 @@ function ShoeRig({ url, parts, colors, mode, activePart, onPickPart, onLoaded, s
   useEffect(() => {
     if (wrapper) onLoaded?.({ loadMs: loadMs ?? 0, meshCount: map.size });
   }, [wrapper, loadMs, map.size, onLoaded]);
+
+  // a model that fails to parse must not leave an unexplained empty stage:
+  // the parent swaps in the product photo and says so
+  useEffect(() => { if (error) onError?.(error); }, [error, onError]);
 
   // highlight the hovered/active part with a subtle emissive lift
   useLayoutEffect(() => {
@@ -222,8 +227,6 @@ function ShoeRig({ url, parts, colors, mode, activePart, onPickPart, onLoaded, s
           onPointerOut={handleOut}
           onPointerDown={handleDown}
           onClick={handleClick}
-          onPointerOver={() => { document.body.style.cursor = mode === 'customize' ? 'pointer' : 'grab'; }}
-          onPointerLeave={() => { document.body.style.cursor = ''; }}
         >
           <primitive object={wrapper} />
         </group>
@@ -265,7 +268,7 @@ function ShoeRig({ url, parts, colors, mode, activePart, onPickPart, onLoaded, s
  * ------------------------------------------------------------------------- */
 
 export default function ShoeViewer({
-  url, parts, colors, mode, activePart, onPickPart, onLoaded, onError, spin, targetHeight,
+  url, parts, colors, mode, activePart, onPickPart, onLoaded, onError, spin, targetHeight, fallbackImage,
 }: {
   url: string;
   parts: PartCode[];
@@ -277,24 +280,32 @@ export default function ShoeViewer({
   onError?: (message: string) => void;
   spin?: boolean;
   targetHeight?: number;
+  /** shown if the model cannot be loaded, so the stage is never blank */
+  fallbackImage?: string;
 }) {
   const [failed, setFailed] = useState<string | null>(null);
+  const handleError = useCallback((message: string) => {
+    setFailed(message);
+    onError?.(message);
+  }, [onError]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const probe = document.createElement('canvas');
     const gl = probe.getContext('webgl2') ?? probe.getContext('webgl');
-    if (!gl) {
-      setFailed('webgl-unavailable');
-      onError?.('webgl-unavailable');
-    }
-  }, [onError]);
+    if (!gl) handleError('webgl-unavailable');
+  }, [handleError]);
 
   if (failed) {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-8 text-center">
-        <p className="text-sm text-muted">نمایش سه‌بعدی در این مرورگر پشتیبانی نمی‌شود — تصاویر محصول نمایش داده می‌شود.</p>
-        <img src="/models/hero/crimson-1.png" alt="" className="max-h-64 rounded-lg object-contain" />
+        <p className="max-w-xs text-sm text-muted">
+          نمایش سه‌بعدی در این مرورگر بارگذاری نشد — تصویر محصول نمایش داده می‌شود.
+        </p>
+        {fallbackImage && (
+          <img src={fallbackImage} alt="" width="1200" height="900" className="max-h-64 rounded-lg object-contain" />
+        )}
+        <code className="rounded-xs bg-paper-2 px-2 py-1 font-mono text-[10px] text-muted">{failed}</code>
       </div>
     );
   }
@@ -321,6 +332,7 @@ export default function ShoeViewer({
           activePart={activePart}
           onPickPart={onPickPart}
           onLoaded={onLoaded}
+          onError={handleError}
           spin={spin}
           targetHeight={targetHeight}
         />

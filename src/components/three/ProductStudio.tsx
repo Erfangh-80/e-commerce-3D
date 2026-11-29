@@ -177,6 +177,7 @@ export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; p
                 parts={parts}
                 colors={colors}
                 targetHeight={size ? shoeScreenHeight(size) : 0.13}
+                fallbackImage={product.images[0]}
                 mode={mode === 'customize' ? 'customize' : 'view'}
                 activePart={mode === 'customize' ? activePart : null}
                 onPickPart={(p) => { setActivePart(p); setMode('customize'); }}
