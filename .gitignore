@@ -12,3 +12,6 @@ dist/
 .agents/
 .claude/
 agent/
+
+# headless chromium libs unpacked by tools/shots/setup-libs.mjs
+.chromelibs/

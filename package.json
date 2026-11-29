@@ -10,7 +10,12 @@
     "check:models": "node tools/model-gen/validate.mjs",
     "check": "astro check",
     "gen:images": "node scripts/render-catalog.mjs",
-    "test": "node --experimental-strip-types tests/cart.test.mjs"
+    "test": "node --experimental-strip-types tests/cart.test.mjs",
+    "shot": "node tools/shots/shot.mjs",
+    "shot:libs": "node tools/shots/setup-libs.mjs",
+    "test:e2e": "node tools/shots/flow.mjs",
+    "test:hover": "node tools/shots/hover.mjs",
+    "test:perf": "node tools/shots/net.mjs / /en /shop /cart /checkout /product/runner-a1"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.14",
@@ -31,6 +36,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@sparticuz/chromium": "^158.0.0",
+    "puppeteer-core": "^25.19.0",
     "typescript": "^6.0.3"
   },
   "engines": {

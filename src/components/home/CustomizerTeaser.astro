@@ -1,0 +1,120 @@
+---
+// A dark, full-bleed band that sells the one thing this store does that others
+// do not: colour the shoe yourself. Uses a real product photo and links to the
+// PDP, so it is not a dead marketing block.
+import { getProduct } from '../../data/catalog';
+
+interface Props { lang?: 'fa' | 'en' }
+const { lang = 'fa' } = Astro.props;
+const prefix = lang === 'fa' ? '' : '/en';
+const hero = getProduct('runner-a1')!;
+
+const T = {
+  fa: {
+    kicker: 'کاستومایزر سه‌بعدی', title: 'هشت بخش، بی‌نهایت ترکیب',
+    body: 'رویه، زیره، نوک، نوار کناری، پاشنه، بند، پلاک و آستر — هر کدام را جدا رنگ کن. کفش را با ماوس بچرخان و از هر طرف ببین.',
+    cta: 'امتحانش کن', points: ['چرخش ۳۶۰ درجه', '۲۴ رنگ آماده + رنگ دلخواه', 'کد طراحی قابل اشتراک'],
+  },
+  en: {
+    kicker: 'The 3D customiser', title: 'Eight parts, endless combinations',
+    body: 'Upper, sole, toe cap, side stripes, heel, laces, patch and lining — colour each one separately. Drag the shoe to inspect it from every side.',
+    cta: 'Try it', points: ['360° rotation', '24 preset colours + any hex', 'Shareable design code'],
+  },
+}[lang];
+---
+<section class="teaser">
+  <div class="container-page teaser-grid">
+    <div>
+      <span class="teaser-kicker"><span class="teaser-dot" aria-hidden="true" />{T.kicker}</span>
+      <h2 class="teaser-title">{T.title}</h2>
+      <p class="teaser-body">{T.body}</p>
+      <ul class="teaser-points">
+        {T.points.map((p) => (
+          <li>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            {p}
+          </li>
+        ))}
+      </ul>
+      <a href={`${prefix}/product/${hero.slug}`} class="teaser-cta">{T.cta}</a>
+    </div>
+
+    <div class="teaser-art">
+      <img src={hero.images[0]} alt={hero.name[lang]} width="1200" height="900" loading="lazy" decoding="async" />
+      <span class="teaser-ring" aria-hidden="true" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .teaser { position: relative; background: var(--color-ink); color: #fff; overflow: hidden; }
+  /* the glow is deliberately off-canvas, so clip it at the section, not the viewport */
+  .teaser-art { position: relative; }
+  .teaser-grid {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  @media (min-width: 900px) { .teaser-grid { grid-template-columns: 1fr 1fr; } }
+
+  .teaser-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-sand);
+  }
+  .teaser-dot { width: 5px; height: 5px; border-radius: 999px; background: currentColor; }
+  .teaser-title {
+    margin-top: 0.75rem;
+    font-size: clamp(1.625rem, 3.4vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .teaser-body { margin-top: 0.9rem; max-width: 42ch; font-size: 0.875rem; line-height: 1.8; color: rgb(255 255 255 / 0.72); }
+  .teaser-points { margin-top: 1.25rem; display: grid; gap: 0.5rem; font-size: 0.75rem; color: rgb(255 255 255 / 0.85); }
+  .teaser-points li { display: flex; align-items: center; gap: 0.5rem; }
+  .teaser-points svg { color: var(--color-sand); flex-shrink: 0; }
+  .teaser-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.875rem;
+    margin-top: 1.75rem;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    padding-inline: 1.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    transition: transform 160ms var(--ease-out-soft), background-color 180ms;
+  }
+  .teaser-cta:hover { transform: translateY(-1px); background: var(--color-paper-3); }
+
+  .teaser-art { position: relative; }
+  .teaser-art img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.7);
+  }
+  /* a slow rotating conic ring evokes the colour wheel behind the shoe */
+  .teaser-ring {
+    position: absolute;
+    inset-block-start: -18%;
+    inset-inline-end: -14%;
+    width: 15rem;
+    height: 15rem;
+    border-radius: 999px;
+    opacity: 0.35;
+    filter: blur(38px);
+    background: conic-gradient(#d9544a, #c9a24a, #5f6a3c, #1f48b8, #d9544a);
+  }
+  @media (prefers-reduced-motion: reduce) { .teaser-cta { transition: none; } }
+</style>

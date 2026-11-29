@@ -11,7 +11,7 @@ const T = {
     contact: 'اطلاعات تحویل', payment: 'پرداخت', review: 'تأیید سفارش',
     email: 'ایمیل', emailPh: 'you@example.com',
     name: 'نام و نام خانوادگی', namePh: 'مثلاً سارا محمدی',
-    phone: 'شناسه ملی', phonePh: '۱۰ رقم', phoneHint: 'فقط برای هماهنگی ارسال',
+    phone: 'شمارهٔ موبایل', phonePh: '۰۹۱۲ ۳۴۵ ۶۷۸۹', phoneHint: 'فقط برای هماهنگی ارسال',
     address: 'نشانی', addressPh: 'خیابان، پلاک، واحد',
     city: 'شهر', cityPh: 'تهران',
     postal: 'کد پستی', postalPh: '۱۰ رقم',
@@ -35,7 +35,7 @@ const T = {
     contact: 'Delivery details', payment: 'Payment', review: 'Review order',
     email: 'Email', emailPh: 'you@example.com',
     name: 'Full name', namePh: 'e.g. Sara Mohammadi',
-    phone: 'Phone', phonePh: '10 digits', phoneHint: 'Only used for delivery updates',
+    phone: 'Mobile number', phonePh: 'e.g. 0912 345 6789', phoneHint: 'Only used for delivery updates',
     address: 'Address', addressPh: 'Street, number, unit',
     city: 'City', cityPh: 'Amsterdam',
     postal: 'Postcode', postalPh: '10 digits',
@@ -85,7 +85,12 @@ export default function Checkout({ lang = 'fa' }: { lang?: Lang }) {
       const v = (fields[k] ?? '').trim();
       if (!v) { e[k] = t.required; continue; }
       if (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) e[k] = t.badEmail;
-      if (k === 'phone' && digits(v).length !== 10) e[k] = t.badPhone;
+      // Iranian mobiles are 11 digits and start 09; a landline uses an area code
+      if (k === 'phone' && !/^09\d{9}$/.test(digits(v).replace(/^0*/, '0'))) {
+        // accept a pasted +98 number too
+        const normalised = digits(v).replace(/^98/, '0');
+        if (!/^09\d{9}$/.test(normalised)) e[k] = t.badPhone;
+      }
       if (k === 'card' && digits(v).length !== 16) e[k] = t.badCard;
       if (k === 'expiry' && !/^(0[1-9]|1[0-2])\/\d{2}$/.test(v)) e[k] = t.badExpiry;
       if (k === 'cvc' && !/^\d{3,4}$/.test(digits(v))) e[k] = t.badCvc;

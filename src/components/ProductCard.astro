@@ -1,68 +1,236 @@
 ---
+// Product card. Server-rendered, no client JS: the hover state is CSS, the
+// colour dots are real data, and the image slot is reserved with an aspect ratio
+// so cards never shift while assets load.
 import type { Product } from '../data/catalog';
+import { money } from '../lib/cart';
+import { conicRing } from '../lib/model-meta';
+import { PART_ORDER } from '../lib/model-meta';
 
 interface Props { product: Product; lang?: 'fa' | 'en'; priority?: boolean }
 const { product, lang = 'fa', priority = false } = Astro.props;
-const t = {
-  fa: { new: 'جدید', best: 'پرفروش', out: 'ناموجود', reviews: 'نظر' },
-  en: { new: 'New', best: 'Bestseller', out: 'Sold out', reviews: 'reviews' },
+
+const prefix = lang === 'fa' ? '' : '/en';
+const T = {
+  fa: { new: 'جدید', best: 'پرفروش', off: 'تخفیف', colours: 'رنگ‌ها', customise: 'رنگش را عوض کن', save: 'صرفه‌جویی' },
+  en: { new: 'New', best: 'Bestseller', off: 'Off', colours: 'Colours', customise: 'Customise it', save: 'Save' },
 }[lang];
 
-const discount = product.compareAt ? Math.round((1 - product.price / product.compareAt) * 100) : 0;
-const href = lang === 'en' ? `/en/product/${product.slug}` : `/product/${product.slug}`;
+const off = product.compareAt ? Math.round((1 - product.price / product.compareAt) * 100) : 0;
+const href = `${prefix}/product/${product.slug}`;
 ---
-<a
-  href={href}
-  class="group relative flex flex-col overflow-hidden rounded-md border border-line bg-white transition hover:border-muted/60 hover:shadow-[0_10px_30px_-18px_rgba(20,20,15,0.35)]"
->
-  <div class="relative aspect-[4/3] overflow-hidden bg-stage">
+<article class="card group">
+  <a href={href} class="card-media" aria-label={`${product.name[lang]}`}>
     <img
       src={product.images[0]}
+      srcset={`${product.images[0]} 1200w`}
       alt={product.name[lang]}
-      width="1200"
-      height="900"
+      width="1200" height="900"
       loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
       decoding="async"
-      class="size-full object-cover transition duration-500 ease-out-soft group-hover:scale-[1.03]"
+      class="card-img"
     />
-    <div class="absolute start-3 top-3 flex flex-col items-start gap-1.5">
-      {product.ribbon === 'new' && (
-        <span class="rounded-xs bg-ink px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">{t.new}</span>
-      )}
-      {product.ribbon === 'bestseller' && (
-        <span class="rounded-xs bg-sand px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink">{t.best}</span>
-      )}
-      {discount > 0 && (
-        <span class="rounded-xs bg-accent px-2 py-1 text-[10px] font-semibold text-white">-{discount}%</span>
-      )}
-    </div>
-    {product.has3d && (
-      <span class="absolute end-3 top-3 rounded-xs bg-white/90 px-1.5 py-1 text-[10px] font-bold tracking-widest text-ink backdrop-blur">3D</span>
-    )}
-    <div class="absolute inset-x-3 bottom-3 flex translate-y-1 gap-1 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-      {product.colorways.slice(0, 4).map((c) => (
-        <span
-          class="size-5 rounded-full border border-white/70 shadow-sm ring-1 ring-black/10"
-          style={`background:${c.colors.mesh}`}
-          title={c.name[lang]}
-        />
-      ))}
-    </div>
-  </div>
+    {/* The hover shot is a data attribute, not an <img src>: `loading="lazy"`
+        never defers an image the browser considers in-view, so every card used
+        to download both angles on first load (818 KB on /shop). It is attached
+        on first hover — pointer devices only, so touch never pays for it. */}
+    <img
+      alt=""
+      aria-hidden="true"
+      width="1200" height="900"
+      decoding="async"
+      class="card-img card-img-alt"
+      data-hover-src={product.images[1]}
+    />
 
-  <div class="flex flex-1 flex-col gap-1 p-4">
-    <div class="flex items-start justify-between gap-2">
-      <h3 class="text-sm font-semibold text-ink">{product.name[lang]}</h3>
-      <div class="flex shrink-0 items-center gap-1 text-[11px] text-muted">
-        <span aria-hidden="true">★</span>
-        <span class="font-mono">{product.rating.toFixed(1)}</span>
-        <span class="opacity-60">({product.reviews})</span>
+    <div class="card-badges">
+      {product.ribbon === 'new' && <span class="badge badge-new">{T.new}</span>}
+      {product.ribbon === 'bestseller' && <span class="badge badge-best">{T.best}</span>}
+      {off > 0 && <span class="badge badge-off">{off}٪ {T.off}</span>}
+    </div>
+
+    {product.has3d && <span class="card-3d" aria-hidden="true">3D</span>}
+
+    <span class="card-customise">{T.customise}</span>
+  </a>
+
+  <div class="card-body">
+    <div class="card-head">
+      <a href={href} class="card-name">{product.name[lang]}</a>
+      <span class="card-rating">★ {product.rating.toFixed(1)}</span>
+    </div>
+    <p class="card-tagline">{product.tagline[lang]}</p>
+
+    <div class="card-foot">
+      <div class="card-price">
+        <span class="card-price-now">{money(product.price * 100, lang)}</span>
+        {product.compareAt && <span class="card-price-was">{money(product.compareAt * 100, lang)}</span>}
+      </div>
+      <div class="card-swatches" aria-label={T.colours}>
+        {product.colorways.slice(0, 4).map((cw) => (
+          <span
+            class="card-swatch"
+            style={`background:${conicRing(cw.colors, PART_ORDER)}`}
+            title={cw.name[lang]}
+          />
+        ))}
       </div>
     </div>
-    <p class="line-clamp-1 text-xs text-muted">{product.tagline[lang]}</p>
-    <div class="mt-2 flex items-baseline gap-2">
-      <span class="text-sm font-semibold">${product.price}</span>
-      {product.compareAt && <span class="text-xs text-muted line-through">${product.compareAt}</span>}
-    </div>
   </div>
-</a>
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-line);
+    background: var(--color-paper);
+    overflow: hidden;
+    transition: border-color 220ms var(--ease-out-soft), transform 220ms var(--ease-out-soft), box-shadow 220ms var(--ease-out-soft);
+  }
+  .card:hover {
+    border-color: var(--color-muted);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px -18px rgb(20 20 15 / 0.4);
+  }
+
+  .card-media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: var(--color-stage);
+    /* reserved space: no layout shift when the image arrives */
+    aspect-ratio: 4 / 3;
+  }
+  .card-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* `cover` cropped the shoe against a frame that is exactly 4:3 already;
+       `contain` keeps the whole product and the flat render background matches
+       --color-stage, so the card reads as one surface instead of a grey box. */
+    object-fit: contain;
+    transition: opacity 420ms var(--ease-out-soft), transform 700ms var(--ease-out-soft);
+  }
+  .card-img-alt { opacity: 0; }
+  .card:hover .card-img { transform: scale(1.05); }
+  .card:hover .card-img-alt { opacity: 1; }
+
+  .card-badges {
+    position: absolute;
+    inset-block-start: 0.625rem;
+    inset-inline-start: 0.625rem;
+    display: flex;
+    gap: 0.3rem;
+    z-index: 1;
+  }
+  .badge {
+    border-radius: var(--radius-xs);
+    padding: 0.15rem 0.4rem;
+    font-size: 0.5625rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .badge-new { background: var(--color-ink); color: #fff; }
+  .badge-best { background: var(--color-sand); color: var(--color-ink); }
+  .badge-off { background: var(--color-accent); color: #fff; }
+
+  .card-3d {
+    position: absolute;
+    inset-block-end: 0.625rem;
+    inset-inline-start: 0.625rem;
+    border-radius: var(--radius-xs);
+    background: rgb(20 20 15 / 0.8);
+    padding: 0.15rem 0.4rem;
+    font-size: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #fff;
+    backdrop-filter: blur(4px);
+  }
+  .card-customise {
+    position: absolute;
+    inset-block-end: 0.625rem;
+    inset-inline-end: 0.625rem;
+    border-radius: 999px;
+    background: #fff;
+    padding: 0.3rem 0.65rem;
+    font-size: 0.625rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 220ms var(--ease-out-soft), transform 220ms var(--ease-out-soft);
+  }
+  .card:hover .card-customise { opacity: 1; transform: none; }
+  @media (hover: none) { .card-customise { display: none; } }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.25rem;
+    padding: 0.75rem 0.875rem 0.875rem;
+  }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+  .card-name { font-size: 0.875rem; font-weight: 600; }
+  .card-name:hover { color: var(--color-accent); }
+  .card-rating { flex-shrink: 0; font-size: 0.6875rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .card-tagline {
+    font-size: 0.6875rem;
+    color: var(--color-muted);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+  }
+  .card-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+  }
+  .card-price { display: flex; align-items: baseline; gap: 0.35rem; }
+  .card-price-now { font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .card-price-was { font-size: 0.6875rem; color: var(--color-muted); text-decoration: line-through; }
+  .card-swatches { display: flex; gap: 0.2rem; }
+  .card-swatch {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 999px;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card, .card-img, .card-customise { transition: none; }
+    .card:hover { transform: none; }
+  }
+</style>
+
+<script>
+  // Attach the second angle only when a pointer first enters the card. Each card
+  // does this once; the browser cache serves every repeat hover.
+  const load = (img: HTMLImageElement) => {
+    const src = img.dataset.hoverSrc;
+    if (!src || img.src) return;
+    img.src = src;
+    delete img.dataset.hoverSrc;
+  };
+
+  if (matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll<HTMLAnchorElement>('.card-media').forEach((media) => {
+      const alt = media.querySelector<HTMLImageElement>('.card-img-alt');
+      if (!alt) return;
+      const warm = () => load(alt);
+      media.addEventListener('pointerenter', warm, { once: true });
+      media.addEventListener('focus', warm, { once: true });
+    });
+  }
+</script>

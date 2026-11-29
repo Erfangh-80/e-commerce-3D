@@ -1,0 +1,104 @@
+---
+import { categories, products, categoryCounts } from '../../data/catalog';
+
+interface Props { lang?: 'fa' | 'en' }
+const { lang = 'fa' } = Astro.props;
+const prefix = lang === 'fa' ? '' : '/en';
+const counts = categoryCounts();
+const T = { fa: { title: 'دسته‌بندی‌ها', items: 'محصول' }, en: { title: 'Shop by category', items: 'items' } }[lang];
+const num = (n: number) => (lang === 'fa' ? String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]) : String(n));
+---
+<section class="cats">
+  <div class="container-page">
+    <div class="cats-head">
+      <h2 class="cats-title">{T.title}</h2>
+      <a href={`${prefix}/shop`} class="cats-all">
+        {lang === 'fa' ? 'همهٔ محصولات' : 'All products'}
+        <span aria-hidden="true" class="cats-arrow">→</span>
+      </a>
+    </div>
+
+    <ul class="cats-grid">
+      {categories.map((c) => {
+        const sample = products.find((p) => p.category === c.id)!;
+        return (
+          <li>
+            <a href={`${prefix}/shop?category=${c.id}`} class="cat">
+              {/* the 3/4 angle shows the whole silhouette; the heel view looked like a blob at tile size */}
+              <img src={sample.images[0]} alt="" width="1200" height="900" loading="lazy" decoding="async" />
+              <span class="cat-veil" aria-hidden="true" />
+              <span class="cat-body">
+                <span class="cat-name">{c.name[lang]}</span>
+                <span class="cat-count">{num(counts[c.id])} {T.items}</span>
+              </span>
+              <span class="cat-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cats { padding-block: clamp(2rem, 4vw, 3rem); }
+  .cats-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-block-end: 1.25rem; }
+  .cats-title { font-size: clamp(1.375rem, 2.4vw, 1.875rem); font-weight: 600; letter-spacing: -0.02em; }
+  .cats-all { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8125rem; font-weight: 500; }
+  .cats-all:hover { color: var(--color-accent); }
+  [dir='rtl'] .cats-arrow { transform: scaleX(-1); }
+
+  .cats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+  @media (min-width: 900px) { .cats-grid { grid-template-columns: repeat(4, 1fr); gap: 1rem; } }
+
+  .cat {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    aspect-ratio: 4 / 3;
+    background: var(--color-stage);
+  }
+  @media (min-width: 900px) { .cat { aspect-ratio: 4 / 3.2; } }
+  .cat img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 58%;
+    transition: transform 800ms var(--ease-out-soft);
+  }
+  .cat:hover img { transform: scale(1.06); }
+  .cat-veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(20 20 15 / 0.72) 0%, rgb(20 20 15 / 0.18) 45%, transparent 72%);
+  }
+  .cat-body {
+    position: absolute;
+    inset-block-end: 0.875rem;
+    inset-inline: 0.875rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    color: #fff;
+  }
+  .cat-name { font-size: 0.9375rem; font-weight: 600; }
+  .cat-count { font-size: 0.625rem; opacity: 0.8; }
+  .cat-arrow {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-end: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.9);
+    color: var(--color-ink);
+    font-size: 0.75rem;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 220ms var(--ease-out-soft), transform 220ms var(--ease-out-soft);
+  }
+  .cat:hover .cat-arrow { opacity: 1; transform: none; }
+</style>

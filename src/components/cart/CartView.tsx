@@ -44,7 +44,14 @@ export default function CartView({ lang = 'fa' }: { lang?: Lang }) {
     return (
       <div className="container-page py-16">
         <div className="mx-auto max-w-md rounded-xl border border-line bg-white p-10 text-center">
-          <div className="mx-auto grid size-14 place-items-center rounded-full bg-paper-2 text-2xl" aria-hidden="true">👟</div>
+          <div className="mx-auto grid size-14 place-items-center rounded-full bg-paper-2 text-ink" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M3 7h12v7H3z" stroke-linejoin="round" />
+              <path d="M15 10h4l3 3v1h-7z" stroke-linejoin="round" />
+              <circle cx="7" cy="17" r="1.7" />
+              <circle cx="17.5" cy="17" r="1.7" />
+            </svg>
+          </div>
           <h1 className="mt-5 text-2xl font-semibold tracking-tight">{t.empty}</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">{t.emptyBody}</p>
           <a href={lang === 'fa' ? '/shop' : '/en/shop'} className="btn btn-primary mt-6 w-full">{t.startShopping}</a>

@@ -30,7 +30,7 @@ const langHref = lang === 'fa' ? `/en${stripped === '/' ? '' : stripped}` : stri
   {T.skip}
 </a>
 
-<header class="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-md">
+<header class="site-header sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-md">
   <div class="container-page flex h-16 items-center justify-between gap-4">
     <a href={lang === 'fa' ? '/' : '/en'} class="flex shrink-0 items-baseline gap-2" aria-label="Kicks">
       <span class="text-lg font-black tracking-tight">KICKS</span>
@@ -45,12 +45,11 @@ const langHref = lang === 'fa' ? `/en${stripped === '/' ? '' : stripped}` : stri
             href={l.href}
             aria-current={active ? 'page' : undefined}
             class:list={[
-              'relative rounded-pill px-3 py-2 transition-colors duration-150',
-              active ? 'font-medium text-ink' : 'text-ink-soft hover:bg-paper-2 hover:text-ink',
+              'nav-link',
+              active ? 'is-active font-medium' : '',
             ]}
           >
             {l.label}
-            {active && <span class="absolute inset-x-3 -bottom-px h-0.5 rounded-pill bg-ink" aria-hidden="true" />}
           </a>
         );
       })}
@@ -76,7 +75,7 @@ const langHref = lang === 'fa' ? `/en${stripped === '/' ? '' : stripped}` : stri
           <path d="M9 7V5.5a3 3 0 0 1 6 0V7" stroke-linecap="round" />
         </svg>
         <span class="hidden sm:inline">{T.cart}</span>
-        <span data-cart-count class="grid size-5 place-items-center rounded-full bg-white/15 text-[10px] font-bold tabular-nums">0</span>
+        <span data-cart-count class="grid size-5 place-items-center rounded-full bg-white/15 text-[10px] font-bold tabular-nums text-white transition-colors">0</span>
         <span class="sr-only" data-cart-count-label role="status" aria-live="polite"></span>
       </a>
 
@@ -114,3 +113,53 @@ const langHref = lang === 'fa' ? `/en${stripped === '/' ? '' : stripped}` : stri
     if (nav) nav.hidden = open;
   });
 </script>
+
+<script>
+  // Elevate the sticky bar only after the page moves; at rest the hairline is
+  // enough and a permanent shadow looked like a rendering seam.
+  let ticking = false;
+  const sync = () => {
+    document.querySelector('.site-header')?.classList.toggle('is-stuck', window.scrollY > 8);
+    ticking = false;
+  };
+  addEventListener('scroll', () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(sync);
+    }
+  }, { passive: true });
+  sync();
+</script>
+
+<style>
+  .site-header {
+    transition: box-shadow 0.25s var(--ease-out-soft), background-color 0.25s;
+  }
+  .site-header.is-stuck {
+    background: color-mix(in oklab, var(--color-paper) 92%, transparent);
+    box-shadow: 0 8px 24px -18px rgb(20 20 15 / 0.55);
+  }
+  .nav-link {
+    position: relative;
+    border-radius: var(--radius-pill);
+    padding: 0.5rem 0.75rem;
+    color: var(--color-ink-soft);
+    transition: color 0.15s, background-color 0.15s;
+  }
+  .nav-link:hover { background: var(--color-paper-2); color: var(--color-ink); }
+  .nav-link.is-active { color: var(--color-ink); }
+  /* the cart pill turns sand the moment something is in it */
+  [data-cart-link].has-items [data-cart-count] {
+    background: var(--color-sand);
+    color: var(--color-ink);
+  }
+  .nav-link.is-active::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.75rem;
+    bottom: 0.2rem;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--color-accent);
+  }
+</style>
