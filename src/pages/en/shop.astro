@@ -61,7 +61,7 @@ const activeFilterCount = [category !== 'all', color, size, min, max, q].filter(
         </p>
       </div>
 
-      <form method="get" action="/en/shop" class="flex items-center gap-2">
+      <form method="get" action="/en/shop" class="shop-controls">
         {category !== 'all' && <input type="hidden" name="category" value={category} />}
         <label class="relative">
           <span class="sr-only">{copy.search}</span>
@@ -70,7 +70,7 @@ const activeFilterCount = [category !== 'all', color, size, min, max, q].filter(
             name="q"
             value={q ?? ''}
             placeholder={copy.searchPlaceholder}
-            class="w-52 rounded-sm border border-line bg-white px-3 py-2 text-sm placeholder:text-muted/70 focus:border-ink focus:outline-none"
+            class="w-full rounded-sm border border-line bg-white px-3 py-2 text-sm placeholder:text-muted/70 focus:border-ink focus:outline-none sm:w-52"
           />
         </label>
         <label class="relative">
@@ -85,13 +85,20 @@ const activeFilterCount = [category !== 'all', color, size, min, max, q].filter(
             ))}
           </select>
         </label>
-        <button type="submit" class="rounded-sm bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink-soft">Apply</button>
+        <button type="submit" class="shop-apply rounded-sm border border-ink bg-transparent px-4 py-2 text-sm font-medium text-ink transition hover:bg-ink hover:text-white">Apply</button>
       </form>
     </div>
 
     <div class="mt-8 grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
       <!-- ------------------------------------------------ filters (links) -->
-      <aside class="space-y-6">
+      <aside class="shop-aside">
+        <details class="shop-filters" open>
+          <summary class="shop-filters-summary">
+            <span>{copy.filters}</span>
+            {activeFilterCount > 0 && <span class="shop-filters-badge">{activeFilterCount}</span>}
+            <span class="shop-filters-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="shop-filters-body">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-semibold uppercase tracking-wider text-muted">{copy.filters}</h2>
           {activeFilterCount > 0 && (
@@ -157,9 +164,11 @@ const activeFilterCount = [category !== 'all', color, size, min, max, q].filter(
             <span class="text-muted">—</span>
             <input type="number" name="max" min={priceRange.min} max={priceRange.max} value={max ?? ''} placeholder={String(priceRange.max)}
               class="w-full rounded-xs border border-line bg-white px-2 py-1.5 text-xs" />
-            <button type="submit" class="shrink-0 rounded-xs bg-paper-3 px-2 py-1.5 text-xs">↩</button>
+            <button type="submit" aria-label="Apply" class="grid w-8 shrink-0 place-items-center rounded-xs bg-paper-3 py-1.5 text-xs transition hover:bg-paper-2">✓</button>
           </form>
         </div>
+          </div>
+        </details>
       </aside>
 
       <!-- ------------------------------------------------------- results -->

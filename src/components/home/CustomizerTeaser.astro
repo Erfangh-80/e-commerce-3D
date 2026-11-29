@@ -47,7 +47,9 @@ const T = {
 </section>
 
 <style>
-  .teaser { background: var(--color-ink); color: #fff; overflow: hidden; }
+  .teaser { position: relative; background: var(--color-ink); color: #fff; overflow: hidden; }
+  /* the glow is deliberately off-canvas, so clip it at the section, not the viewport */
+  .teaser-art { position: relative; }
   .teaser-grid {
     display: grid;
     gap: 2rem;

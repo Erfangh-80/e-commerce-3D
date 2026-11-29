@@ -30,7 +30,7 @@ const T = { fa: { prev: 'قبلی', next: 'بعدی' }, en: { prev: 'Previous', 
         {subtitle && <p class="rail-sub">{subtitle}</p>}
       </div>
       <div class="rail-tools">
-        {href && cta && <a href={href} class="rail-link">{cta} <span aria-hidden="true">←</span></a>}
+        {href && cta && <a href={href} class="rail-link">{cta} <span aria-hidden="true">→</span></a>}
         <div class="rail-arrows">
           <button type="button" data-rail-prev aria-label={T.prev} class="rail-arrow">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" /></svg>

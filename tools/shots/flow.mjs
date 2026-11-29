@@ -34,6 +34,25 @@ page.on('pageerror', (e) => errors.push(e.message));
 // 1. add a size 42 from the product page
 await page.goto(`${BASE}/product/runner-a1`, { waitUntil: 'networkidle2', timeout: 90000 });
 await new Promise((r) => setTimeout(r, 5000));
+
+// The bug that started all this: the model was fine but the canvas rendered
+// 578 px below its own frame, so the page looked like the 3D had failed. Assert
+// the geometry, not just the presence of a <canvas>.
+const stage = await page.evaluate(() => {
+  const canvas = document.querySelector('canvas');
+  if (!canvas) return { canvas: false };
+  const frame = canvas.parentElement?.parentElement?.getBoundingClientRect();
+  const box = canvas.getBoundingClientRect();
+  return {
+    canvas: true,
+    w: Math.round(box.width),
+    h: Math.round(box.height),
+    overflow: frame ? Math.round(box.bottom - frame.bottom) : -1,
+  };
+});
+check('3D canvas is rendered', stage.canvas);
+check('3D canvas fills its frame', stage.w > 300 && stage.h > 250, `${stage.w}×${stage.h}`);
+check('3D canvas does not overflow its frame', stage.overflow !== -1 && stage.overflow <= 2, `${stage.overflow}px`);
 await page.evaluate(() => {
   [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === '42')?.click();
 });

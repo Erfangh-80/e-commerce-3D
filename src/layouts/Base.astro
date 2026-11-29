@@ -49,7 +49,7 @@ const dir = lang === 'fa' ? 'rtl' : 'ltr';
   </head>
   <body class="flex min-h-dvh flex-col antialiased">
     <!-- nothing is painted until fonts and above-the-fold images are ready -->
-    <BootGate label={lang === 'fa' ? 'در حال آماده‌سازی' : 'Preparing'} />
+    <BootGate lang={lang} />
     <Header lang={lang} path={path} />
 
     <main id="main" class="flex-1">

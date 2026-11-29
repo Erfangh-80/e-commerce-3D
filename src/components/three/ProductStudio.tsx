@@ -27,6 +27,7 @@ const T = {
     drag: 'بکشید تا بچرخد · اسکرول برای زوم',
     selected: 'بخش انتخاب‌شده',
     loading: 'در حال آماده‌سازی مدل…',
+    live: 'مدل سه‌بعدی زنده',
     depth: '۳D',
   },
   en: {
@@ -46,6 +47,7 @@ const T = {
     drag: 'Drag to orbit · scroll to zoom',
     selected: 'Selected',
     loading: 'Preparing model…',
+    live: 'Live 3D model',
     depth: '3D',
   },
 };
@@ -192,7 +194,10 @@ export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; p
   return (
     <section className="container-page grid gap-8 pb-24 pt-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
       {/* ---------------------------------------------------------- stage */}
-      <div className="min-w-0">
+      {/* `order-first` puts the 3D stage at the leading edge of the grid in both
+          directions: right in RTL, left in LTR. A shopper should meet the shoe
+          before the controls. */}
+      <div className="order-first min-w-0">
         <div ref={stageRef} className="relative overflow-hidden rounded-xl border border-line bg-stage stage-grid lg:sticky lg:top-20">
           <div className="relative aspect-[4/3] w-full lg:aspect-[4/3.4]">
             <div className="absolute inset-0">
@@ -252,9 +257,14 @@ export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; p
                   {t.customize}
                 </button>
               </div>
-              <div className="pointer-events-auto flex items-center gap-2 rounded-pill border border-line bg-white/90 px-3 py-1.5 text-[11px] text-muted backdrop-blur">
-                <span className="inline-block size-1.5 rounded-full bg-emerald-500" />
-                {loaded ? `${loaded.loadMs}ms · ${loaded.meshCount} parts` : t.loading}
+              <div
+                className="pointer-events-auto flex items-center gap-2 rounded-pill border border-line bg-white/90 px-3 py-1.5 text-[11px] text-muted backdrop-blur"
+                title={loaded ? `${loaded.loadMs}ms · ${loaded.meshCount} parts` : undefined}
+              >
+                <span
+                  className={`inline-block size-1.5 rounded-full transition-colors ${loaded ? 'bg-emerald-500' : 'bg-sand animate-pulse'}`}
+                />
+                {loaded ? t.live : t.loading}
               </div>
             </div>
 
