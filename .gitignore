@@ -6,3 +6,9 @@ dist/
 .env
 .env.local
 .artifacts/
+
+# agent skill payloads are fetched on demand, not vendored
+# (the installer writes three copies: .agents/, .claude/ and agent/)
+.agents/
+.claude/
+agent/

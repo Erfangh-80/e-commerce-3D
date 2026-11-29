@@ -1,5 +1,5 @@
 import { Canvas, useThree } from '@react-three/fiber';
-import { ContactShadows, Environment, OrbitControls } from '@react-three/drei';
+import { ContactShadows, Environment, Lightformer, OrbitControls } from '@react-three/drei';
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -254,7 +254,21 @@ function ShoeRig({ url, parts, colors, mode, activePart, onPickPart, onLoaded, o
         resolution={512}
         color="#5c5445"
       />
-      <Environment preset="studio" environmentIntensity={0.52} />
+      {/*
+        Studio lighting built from local lightformers.
+
+        This used to be <Environment preset="studio" />, which makes drei fetch a
+        1–2 MB HDR from raw.githack.com at runtime. That request was the single
+        biggest cause of the slow first paint (and it is a third-party origin, so
+        it can also simply fail). Lightformers render inside the scene, need no
+        network fetch, and give the same soft key/fill/rim setup.
+      */}
+      <Environment resolution={128} frames={1}>
+        <Lightformer form="rect" intensity={2.6} position={[0, 1.2, 0.7]} scale={[3, 1.4, 1]} target={[0, 0, 0]} color="#fff8ee" />
+        <Lightformer form="rect" intensity={1.1} position={[-1.4, 0.6, 0.4]} scale={[1.6, 1.6, 1]} target={[0, 0, 0]} color="#dbe6ff" />
+        <Lightformer form="rect" intensity={0.9} position={[1.5, 0.5, -0.6]} scale={[1.4, 1.4, 1]} target={[0, 0, 0]} color="#ffffff" />
+        <Lightformer form="circle" intensity={0.7} position={[0, -0.7, 0.2]} scale={[2, 2, 1]} target={[0, 0, 0]} color="#f4f1ea" />
+      </Environment>
       <ambientLight intensity={0.32} />
       <directionalLight position={[0.4, 0.9, 0.5]} intensity={2.0} color="#fff8ee" />
       <directionalLight position={[-0.7, 0.4, -0.45]} intensity={0.7} color="#dbe6ff" />

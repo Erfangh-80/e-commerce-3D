@@ -1,0 +1,69 @@
+---
+interface Props { lang?: 'fa' | 'en' }
+const { lang = 'fa' } = Astro.props;
+const prefix = lang === 'fa' ? '' : '/en';
+
+const T = {
+  fa: {
+    tagline: 'فروشگاه کفش سه‌بعدی. رنگ هر بخش را خودت می‌چینی، بعد بخر.',
+    shop: 'فروشگاه', help: 'پشتیبانی', about: 'درباره',
+    links: {
+      shop: [['همهٔ محصولات', '/shop'], ['جدیدها', '/shop?sort=newest'], ['پرفروش‌ها', '/shop?sort=popular']] as const,
+      help: [['ارسال و بازگشت', '/shop'], ['راهنمای سایز', '/shop'], ['تماس با ما', '/shop']] as const,
+      about: [['سیستم طراحی', '/design-system'], ['مستندات API', '/api/docs'], ['کد طراحی چیست؟', '/shop']] as const,
+    },
+    demo: 'این یک نمونهٔ نمایشی است — پرداخت واقعی انجام نمی‌شود. قیمت‌ها به دلار آمریکا.',
+    rights: 'همهٔ حقوق محفوظ است.',
+    made: 'ساخته‌شده با Astro، React Three Fiber و Express',
+  },
+  en: {
+    tagline: 'A 3D sneaker store. Colour every part yourself, then buy it.',
+    shop: 'Shop', help: 'Support', about: 'About',
+    links: {
+      shop: [['All products', '/en/shop'], ['New in', '/en/shop?sort=newest'], ['Popular', '/en/shop?sort=popular']] as const,
+      help: [['Shipping & returns', '/en/shop'], ['Size guide', '/en/shop'], ['Contact', '/en/shop']] as const,
+      about: [['Design system', '/design-system'], ['API docs', '/api/docs'], ['What is a design code?', '/en/shop']] as const,
+    },
+    demo: 'This is a demo — no real payment is taken. Prices in USD.',
+    rights: 'All rights reserved.',
+    made: 'Built with Astro, React Three Fiber and Express',
+  },
+}[lang];
+---
+<footer class="mt-auto border-t border-line bg-paper-2">
+  <div class="container-page grid gap-10 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <div>
+      <a href={prefix || '/'} class="flex items-baseline gap-2">
+        <span class="text-lg font-black tracking-tight">KICKS</span>
+        <span class="rounded-xs bg-ink px-1.5 py-0.5 text-[9px] font-bold tracking-widest text-white">3D</span>
+      </a>
+      <p class="mt-3 max-w-xs text-xs leading-relaxed text-muted">{T.tagline}</p>
+    </div>
+
+    <div>
+      <h2 class="text-[11px] font-semibold uppercase tracking-wider text-ink">{T.shop}</h2>
+      <ul class="mt-3 space-y-2">
+        {T.links.shop.map(([label, href]) => <li><a href={href} class="text-xs text-muted transition hover:text-ink">{label}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2 class="text-[11px] font-semibold uppercase tracking-wider text-ink">{T.help}</h2>
+      <ul class="mt-3 space-y-2">
+        {T.links.help.map(([label, href]) => <li><a href={href} class="text-xs text-muted transition hover:text-ink">{label}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2 class="text-[11px] font-semibold uppercase tracking-wider text-ink">{T.about}</h2>
+      <ul class="mt-3 space-y-2">
+        {T.links.about.map(([label, href]) => <li><a href={href} class="text-xs text-muted transition hover:text-ink">{label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-line">
+    <div class="container-page flex flex-col gap-2 py-5 text-[11px] text-muted md:flex-row md:items-center md:justify-between">
+      <p>© 2026 Kicks. {T.rights}</p>
+      <p>{T.demo}</p>
+    </div>
+  </div>
+</footer>

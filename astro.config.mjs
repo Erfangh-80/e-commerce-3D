@@ -15,7 +15,20 @@ export default defineConfig({
     server: { allowedHosts: true, host: true },
     preview: { allowedHosts: true },
     ssr: { noExternal: ['three', '@react-three/fiber', '@react-three/drei'] },
-    build: { chunkSizeWarningLimit: 1800 },
+    build: {
+      chunkSizeWarningLimit: 1800,
+      rollupOptions: {
+        output: {
+          // three.js is large and changes rarely: give it its own long-lived
+          // chunk so a code change does not invalidate 900 KB of vendor code
+          manualChunks(id) {
+            if (id.includes('node_modules/three/')) return 'three';
+            if (id.includes('@react-three/')) return 'r3f';
+            if (id.includes('node_modules/react')) return 'react';
+          },
+        },
+      },
+    },
   },
   integrations: [react()],
 });

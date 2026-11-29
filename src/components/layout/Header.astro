@@ -1,0 +1,116 @@
+---
+// Header chrome. Bilingual, RTL-safe, and it reflects the *current* route for
+// the active nav state (a UX rule we were missing: all links looked identical).
+interface Props { lang?: 'fa' | 'en'; path?: string }
+const { lang = 'fa', path = '/' } = Astro.props;
+
+const T = {
+  fa: {
+    home: 'فروشگاه', categories: 'دسته‌بندی', newIn: 'جدیدها', cart: 'سبد خرید',
+    menu: 'منو', langToggle: 'English', langAria: 'تغییر زبان به انگلیسی',
+    skip: 'رفتن به محتوا',
+  },
+  en: {
+    home: 'Shop', categories: 'Categories', newIn: 'New in', cart: 'Cart',
+    menu: 'Menu', langToggle: 'فارسی', langAria: 'Switch language to Persian',
+    skip: 'Skip to content',
+  },
+}[lang];
+
+const prefix = lang === 'fa' ? '' : '/en';
+const links = [
+  { href: `${prefix}/shop`, label: T.home, match: (p: string) => p.includes('/shop') || p.includes('/product/') },
+  { href: `${prefix}/#categories`, label: T.categories, match: () => false },
+  { href: `${prefix}/#new`, label: T.newIn, match: () => false },
+];
+const stripped = lang === 'fa' ? path : path.replace(/^\/en/, '') || '/';
+const langHref = lang === 'fa' ? `/en${stripped === '/' ? '' : stripped}` : stripped;
+---
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-white">
+  {T.skip}
+</a>
+
+<header class="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-md">
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a href={lang === 'fa' ? '/' : '/en'} class="flex shrink-0 items-baseline gap-2" aria-label="Kicks">
+      <span class="text-lg font-black tracking-tight">KICKS</span>
+      <span class="rounded-xs bg-ink px-1.5 py-0.5 text-[9px] font-bold tracking-widest text-white">3D</span>
+    </a>
+
+    <nav class="hidden items-center gap-1 text-sm md:flex" aria-label={T.menu}>
+      {links.map((l) => {
+        const active = l.match(path);
+        return (
+          <a
+            href={l.href}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'relative rounded-pill px-3 py-2 transition-colors duration-150',
+              active ? 'font-medium text-ink' : 'text-ink-soft hover:bg-paper-2 hover:text-ink',
+            ]}
+          >
+            {l.label}
+            {active && <span class="absolute inset-x-3 -bottom-px h-0.5 rounded-pill bg-ink" aria-hidden="true" />}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href={langHref}
+        aria-label={T.langAria}
+        class="hidden rounded-pill border border-line px-3 py-2 text-xs text-ink-soft transition hover:bg-paper-2 hover:text-ink sm:block"
+      >
+        {T.langToggle}
+      </a>
+
+      <a
+        href={`${prefix}/cart`}
+        data-cart-link
+        data-cart-label={T.cart}
+        class="relative inline-flex items-center gap-2 rounded-pill bg-ink px-4 py-2 text-xs font-medium text-white transition hover:bg-ink-soft"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M6 7h12l-1.2 12.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 7Z" stroke-linejoin="round" />
+          <path d="M9 7V5.5a3 3 0 0 1 6 0V7" stroke-linecap="round" />
+        </svg>
+        <span class="hidden sm:inline">{T.cart}</span>
+        <span data-cart-count class="grid size-5 place-items-center rounded-full bg-white/15 text-[10px] font-bold tabular-nums">0</span>
+        <span class="sr-only" data-cart-count-label role="status" aria-live="polite"></span>
+      </a>
+
+      <button
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label={T.menu}
+        class="grid size-10 cursor-pointer place-items-center rounded-pill border border-line text-ink md:hidden"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-nav" data-mobile-nav hidden class="border-t border-line bg-paper md:hidden">
+    <nav class="container-page flex flex-col py-2" aria-label={T.menu}>
+      {links.map((l) => (
+        <a href={l.href} class="rounded-xs px-2 py-3 text-sm text-ink-soft hover:bg-paper-2">{l.label}</a>
+      ))}
+      <a href={langHref} class="rounded-xs px-2 py-3 text-sm text-ink-soft hover:bg-paper-2 sm:hidden">{T.langToggle}</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const nav = document.querySelector<HTMLElement>('[data-mobile-nav]');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    if (nav) nav.hidden = open;
+  });
+</script>
