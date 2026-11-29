@@ -3,7 +3,40 @@
 فروشگاه کتانی سه‌بعدی با کاستومایزر پارت‌به‌پارت — الهام‌گرفته از پروژه «Kicks» در ویدیوی
 [How Senior Engineers Build 3D E-Commerce Stores with AI](https://youtu.be/xm0MCftqncA).
 
-> **وضعیت:** فاز معماری و تصمیم‌گیری. هنوز کد اپلیکیشن نوشته نشده.
+> **وضعیت:** کاستومایزر ۳D و صفحات فروشگاه کار می‌کنند (fa/en).
+> بک‌اند Express، سبد خرید واقعی و پرداخت mock در ادامه می‌آیند.
+
+---
+
+## اجرا
+
+نیازمندی: **Node 22+** (از `node:sqlite` بیلتین استفاده می‌کنیم، پس Node 20 کافی نیست).
+
+```bash
+npm install
+npm run dev        # http://localhost:4321
+```
+
+| دستور | کار |
+|---|---|
+| `npm run dev` | سرور توسعه روی `0.0.0.0:4321` |
+| `npm run build` | بیلد SSR (خروجی در `dist/`) |
+| `npm run preview` | اجرای بیلد تولیدی (بعد از `build`) |
+| `npm run check` | تایپ‌چک کل پروژه با `astro check` |
+| `npm run gen:models` | بازتولید مدل ۳D (اختیاری، مدل کامیت‌شده است) |
+| `npm run gen:images` | بازتولید ۳۶ تصویر کاتالوگ از مدل |
+
+### صفحه‌ها
+
+| مسیر | توضیح |
+|---|---|
+| `/` | لندینگ فارسی (RTL) |
+| `/shop` | کاتالوگ با فیلتر در URL: `?category=kids&color=cobalt&min=100&sort=price_asc` |
+| `/product/runner-a1` | صفحه محصول + نمایش ۳D + کاستومایزر |
+| `/en` , `/en/shop` , `/en/product/runner-a1` | نسخه انگلیسی (LTR) |
+
+> پروژه **SSR** است (`output: 'server'` + `@astrojs/node`)، چون فیلترها در هر درخواست روی سرور اعمال می‌شوند تا لینک‌ها قابل اشتراک باشند و بدون JavaScript هم کار کنند.
+> اگر پشت پروکسی اجرا می‌شوی، `allowedHosts` در `astro.config.mjs` را برای دامنه‌ی خودت تنظیم کن.
 
 ---
 
@@ -50,4 +83,5 @@
 
 ## قدم بعدی
 
-تایید `docs/13-3d-customizer.md` و `docs/15-roadmap.md` → شروع پلن `01-scaffold` سپس **`04 3d-model-pipeline`** (زودترین نقطه‌ای که ۳D واقعی دیده می‌شود).
+بک‌اند **Express 5 + Swagger** (`docs/14-api.md`، پلن‌های `02` و `14`–`16` در `docs/15-roadmap.md`):
+کاتالوگ از SQLite، سبد خرید با توکن مهمان، کوپن، پرداخت mock و سفارش با **design code** — بعد اتصال صفحه محصول به API.

@@ -176,6 +176,8 @@ export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; p
                 url={model.modelUrl}
                 parts={parts}
                 colors={colors}
+                targetHeight={size ? shoeScreenHeight(size) : 0.13}
+                fallbackImage={product.images[0]}
                 mode={mode === 'customize' ? 'customize' : 'view'}
                 activePart={mode === 'customize' ? activePart : null}
                 onPickPart={(p) => { setActivePart(p); setMode('customize'); }}
@@ -480,6 +482,18 @@ function Stat({ label, value }: { label: string; value: string }) {
       <div className="text-[10px] uppercase tracking-wider text-muted">{label}</div>
     </div>
   );
+}
+
+/**
+ * On-screen height for a given EU size. Real sneakers grow ~5mm of length per
+ * size, and length is roughly 3.9x height for this silhouette, so the preview
+ * grows proportionally instead of just zooming the camera.
+ */
+function shoeScreenHeight(eu: number) {
+  const base = 0.13;          // a size 40 rendered at 0.13 m tall
+  const lengthPerSize = 0.005;
+  const heightPerSize = lengthPerSize / 3.9;
+  return base + (eu - 40) * heightPerSize;
 }
 
 function luminance(hex: string) {
