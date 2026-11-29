@@ -24,6 +24,63 @@ const suggestions = (related.length ? related : products.filter((p) => p.id !== 
 
   <ProductStudio product={product} lang={lang} client:only="react" />
 
+  <div class="container-page grid gap-10 pb-16 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
+    <div class="space-y-10">
+      <section>
+        <h2 class="text-lg font-semibold">About this shoe</h2>
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
+          {product.tagline.en} — a knit upper with leather side stripes, a soft lining and a
+          foam sole built for everyday wear. Every visible part can be recoloured in the 3D
+          view, and that exact combination is what gets ordered.
+        </p>
+      </section>
+      <section>
+        <h2 class="text-lg font-semibold">Specifications</h2>
+        <dl class="mt-3 divide-y divide-line rounded-md border border-line bg-white">
+          {[['Upper', 'Engineered knit with leather side stripes'], ['Sole', 'Dual-density foam with rubber heel'], ['Weight', '240 g (size 42)'], ['Made in', 'Vietnam']].map(([k, v]) => (
+            <div class="flex items-start justify-between gap-6 px-4 py-3">
+              <dt class="text-xs font-medium uppercase tracking-wider text-muted">{k}</dt>
+              <dd class="text-end text-sm text-ink-soft">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section>
+        <h2 class="text-lg font-semibold">Reviews</h2>
+        <div class="mt-3 rounded-md border border-line bg-white p-5">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl font-semibold">{product.rating.toFixed(1)}</span>
+            <div>
+              <div class="text-sm text-sand" aria-hidden="true">{'★'.repeat(Math.round(product.rating))}<span class="text-line">{'★'.repeat(5 - Math.round(product.rating))}</span></div>
+              <p class="text-[11px] text-muted">{product.reviews} reviews</p>
+            </div>
+          </div>
+          <p class="mt-4 border-t border-line pt-4 text-sm leading-relaxed text-ink-soft">
+            “The upper quality is excellent, and the colours I picked were exactly what I saw on the 3D model.”
+          </p>
+          <p class="mt-2 text-[11px] text-muted">— Verified buyer</p>
+        </div>
+      </section>
+    </div>
+    <aside class="space-y-4">
+      <div class="rounded-md border border-line bg-white p-5">
+        <h3 class="text-sm font-semibold">Shipping &amp; returns</h3>
+        <ul class="mt-3 space-y-2 text-xs text-ink-soft">
+          <li class="flex items-start gap-2"><span class="mt-1 size-1.5 shrink-0 rounded-full bg-ink" />Free shipping over $100</li>
+          <li class="flex items-start gap-2"><span class="mt-1 size-1.5 shrink-0 rounded-full bg-ink" />30-day returns, no questions asked</li>
+          <li class="flex items-start gap-2"><span class="mt-1 size-1.5 shrink-0 rounded-full bg-ink" />Checkout is simulated (demo)</li>
+        </ul>
+      </div>
+      <div class="rounded-md border border-dashed border-line bg-paper-2 p-5">
+        <h3 class="text-sm font-semibold">Design code</h3>
+        <p class="mt-1 text-xs leading-relaxed text-muted">
+          Every combination you build has a unique code. It is attached to the order so the
+          production team knows exactly what to make.
+        </p>
+      </div>
+    </aside>
+  </div>
+
   <section class="container-page pb-24">
     <div class="flex items-end justify-between">
       <h2 class="text-2xl font-semibold tracking-tight">You might also like</h2>
