@@ -1,0 +1,68 @@
+---
+import type { Product } from '../data/catalog';
+
+interface Props { product: Product; lang?: 'fa' | 'en'; priority?: boolean }
+const { product, lang = 'fa', priority = false } = Astro.props;
+const t = {
+  fa: { new: 'جدید', best: 'پرفروش', out: 'ناموجود', reviews: 'نظر' },
+  en: { new: 'New', best: 'Bestseller', out: 'Sold out', reviews: 'reviews' },
+}[lang];
+
+const discount = product.compareAt ? Math.round((1 - product.price / product.compareAt) * 100) : 0;
+const href = lang === 'en' ? `/en/product/${product.slug}` : `/product/${product.slug}`;
+---
+<a
+  href={href}
+  class="group relative flex flex-col overflow-hidden rounded-md border border-line bg-white transition hover:border-muted/60 hover:shadow-[0_10px_30px_-18px_rgba(20,20,15,0.35)]"
+>
+  <div class="relative aspect-[4/3] overflow-hidden bg-stage">
+    <img
+      src={product.images[0]}
+      alt={product.name[lang]}
+      width="1200"
+      height="900"
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      class="size-full object-cover transition duration-500 ease-out-soft group-hover:scale-[1.03]"
+    />
+    <div class="absolute start-3 top-3 flex flex-col items-start gap-1.5">
+      {product.ribbon === 'new' && (
+        <span class="rounded-xs bg-ink px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">{t.new}</span>
+      )}
+      {product.ribbon === 'bestseller' && (
+        <span class="rounded-xs bg-sand px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink">{t.best}</span>
+      )}
+      {discount > 0 && (
+        <span class="rounded-xs bg-accent px-2 py-1 text-[10px] font-semibold text-white">-{discount}%</span>
+      )}
+    </div>
+    {product.has3d && (
+      <span class="absolute end-3 top-3 rounded-xs bg-white/90 px-1.5 py-1 text-[10px] font-bold tracking-widest text-ink backdrop-blur">3D</span>
+    )}
+    <div class="absolute inset-x-3 bottom-3 flex translate-y-1 gap-1 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+      {product.colorways.slice(0, 4).map((c) => (
+        <span
+          class="size-5 rounded-full border border-white/70 shadow-sm ring-1 ring-black/10"
+          style={`background:${c.colors.mesh}`}
+          title={c.name[lang]}
+        />
+      ))}
+    </div>
+  </div>
+
+  <div class="flex flex-1 flex-col gap-1 p-4">
+    <div class="flex items-start justify-between gap-2">
+      <h3 class="text-sm font-semibold text-ink">{product.name[lang]}</h3>
+      <div class="flex shrink-0 items-center gap-1 text-[11px] text-muted">
+        <span aria-hidden="true">★</span>
+        <span class="font-mono">{product.rating.toFixed(1)}</span>
+        <span class="opacity-60">({product.reviews})</span>
+      </div>
+    </div>
+    <p class="line-clamp-1 text-xs text-muted">{product.tagline[lang]}</p>
+    <div class="mt-2 flex items-baseline gap-2">
+      <span class="text-sm font-semibold">${product.price}</span>
+      {product.compareAt && <span class="text-xs text-muted line-through">${product.compareAt}</span>}
+    </div>
+  </div>
+</a>

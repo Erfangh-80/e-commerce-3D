@@ -1,0 +1,180 @@
+{
+  "id": "hero",
+  "name": {
+    "fa": "کیکس هریر",
+    "en": "Kicks Hero"
+  },
+  "assetClass": "reference-derived",
+  "lengthMeters": 0.3,
+  "modelUrl": "/models/hero/model.glb",
+  "parts": [
+    "mesh",
+    "sole",
+    "capToe",
+    "stripes",
+    "band",
+    "laces",
+    "patch",
+    "lining"
+  ],
+  "partLabels": {
+    "mesh": [
+      "رویه",
+      "Upper"
+    ],
+    "sole": [
+      "زیره",
+      "Sole"
+    ],
+    "capToe": [
+      "نوک",
+      "Toe cap"
+    ],
+    "stripes": [
+      "نوار کناری",
+      "Side stripes"
+    ],
+    "band": [
+      "پاشنه",
+      "Heel counter"
+    ],
+    "laces": [
+      "بند",
+      "Laces"
+    ],
+    "eyelets": [
+      "سوراخ بند",
+      "Eyelets"
+    ],
+    "patch": [
+      "پلاک",
+      "Patch"
+    ],
+    "lining": [
+      "آستر",
+      "Lining"
+    ]
+  },
+  "material": {
+    "mesh": {
+      "metallic": 0.02,
+      "roughness": 0.68
+    },
+    "sole": {
+      "metallic": 0,
+      "roughness": 0.44
+    },
+    "capToe": {
+      "metallic": 0.02,
+      "roughness": 0.36
+    },
+    "stripes": {
+      "metallic": 0.1,
+      "roughness": 0.34
+    },
+    "band": {
+      "metallic": 0.06,
+      "roughness": 0.4
+    },
+    "laces": {
+      "metallic": 0,
+      "roughness": 0.92
+    },
+    "eyelets": {
+      "metallic": 1,
+      "roughness": 0.28
+    },
+    "patch": {
+      "metallic": 0.55,
+      "roughness": 0.32
+    },
+    "lining": {
+      "metallic": 0,
+      "roughness": 0.88
+    }
+  },
+  "presets": [
+    {
+      "name": {
+        "fa": "قرمز کلاسیک",
+        "en": "Classic Crimson"
+      },
+      "colors": {
+        "mesh": "#d9544a",
+        "sole": "#f7f5f0",
+        "capToe": "#e8e2d8",
+        "stripes": "#1f2a44",
+        "band": "#c9a24a",
+        "laces": "#f2f0ec",
+        "eyelets": "#c9ccd2",
+        "patch": "#2b2b2f",
+        "lining": "#5a5560"
+      }
+    },
+    {
+      "name": {
+        "fa": "استخوانی",
+        "en": "Bone"
+      },
+      "colors": {
+        "mesh": "#ece5da",
+        "sole": "#faf8f4",
+        "capToe": "#dcd4c6",
+        "stripes": "#b6ab99",
+        "band": "#8f8474",
+        "laces": "#ffffff",
+        "eyelets": "#cfc6b5",
+        "patch": "#8a8272",
+        "lining": "#d6cec1"
+      }
+    },
+    {
+      "name": {
+        "fa": "نیمه‌شب",
+        "en": "Midnight"
+      },
+      "colors": {
+        "mesh": "#22252f",
+        "sole": "#f2f2f4",
+        "capToe": "#2c3040",
+        "stripes": "#f2f2f4",
+        "band": "#22252f",
+        "laces": "#3a3f4d",
+        "eyelets": "#8f95a6",
+        "patch": "#f2f2f4",
+        "lining": "#12141b"
+      }
+    },
+    {
+      "name": {
+        "fa": "زیتونی",
+        "en": "Olive"
+      },
+      "colors": {
+        "mesh": "#5f6a3c",
+        "sole": "#2f3327",
+        "capToe": "#727d4b",
+        "stripes": "#c8c3a8",
+        "band": "#454a2b",
+        "laces": "#c8c3a8",
+        "eyelets": "#8f9280",
+        "patch": "#2f3327",
+        "lining": "#3b4028"
+      }
+    }
+  ],
+  "stats": {
+    "bytes": 508320,
+    "triangles": 22700,
+    "meshTriangles": {
+      "mesh": 7055,
+      "sole": 2105,
+      "capToe": 2070,
+      "stripes": 2450,
+      "band": 2620,
+      "laces": 2409,
+      "patch": 316,
+      "lining": 3675
+    }
+  }
+}

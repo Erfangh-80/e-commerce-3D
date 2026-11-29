@@ -1,0 +1,180 @@
+---
+// Filters live entirely in the URL and are applied on the server, so a filtered
+// view is shareable, crawlable and works with JavaScript disabled.
+import Base from '../layouts/Base.astro';
+import '../styles/global.css';
+import ProductCard from '../components/ProductCard.astro';
+import {
+  allColorways, categories, categoryCounts, priceRange, products, queryProducts,
+  type CategoryId, type SortKey,
+} from '../data/catalog';
+
+const lang = 'fa' as const;
+const params = Astro.url.searchParams;
+const counts = categoryCounts();
+
+const category = (params.get('category') ?? 'all') as CategoryId | 'all';
+const color = params.get('color') ?? undefined;
+const size = params.get('size') ? Number(params.get('size')) : undefined;
+const min = params.get('min') ? Number(params.get('min')) : undefined;
+const max = params.get('max') ? Number(params.get('max')) : undefined;
+const q = params.get('q') ?? undefined;
+const sort = (params.get('sort') ?? 'newest') as SortKey;
+
+const results = queryProducts({ category, color, size, min, max, q, sort });
+const allSizes = [...new Set(products.flatMap((p) => p.sizes))].sort((a, b) => a - b);
+
+const copy = {
+  title: 'همهٔ محصولات',
+  count: (n: number) => `${n} محصول`,
+  filters: 'فیلترها',
+  clear: 'حذف فیلترها',
+  category: 'دسته‌بندی',
+  all: 'همه',
+  color: 'رنگ',
+  size: 'سایز',
+  price: 'محدودهٔ قیمت',
+  search: 'جستجو',
+  searchPlaceholder: 'نام محصول…',
+  sort: 'مرتب‌سازی',
+  empty: 'چیزی با این فیلترها پیدا نشد.',
+  sorts: { newest: 'جدیدترین', price_asc: 'ارزان‌ترین', price_desc: 'گران‌ترین', popular: 'محبوب‌ترین' } as Record<SortKey, string>,
+};
+
+/** Build a URL that toggles/sets one filter, preserving the rest. */
+function withParam(key: string, value: string | number | undefined) {
+  const next = new URLSearchParams(params);
+  if (value === undefined || value === '' || value === 'all') next.delete(key);
+  else next.set(key, String(value));
+  const qs = next.toString();
+  return `/shop${qs ? `?${qs}` : ''}`;
+}
+const activeFilterCount = [category !== 'all', color, size, min, max, q].filter(Boolean).length;
+---
+<Base lang={lang} title="فروشگاه — Kicks">
+  <div class="container-page py-10">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-title text-ink">{copy.title}</h1>
+        <p class="mt-1 text-sm text-muted">
+          {copy.count(results.length)} {activeFilterCount > 0 && `· ${activeFilterCount} فیلتر فعال`}
+        </p>
+      </div>
+
+      <form method="get" action="/shop" class="flex items-center gap-2">
+        {category !== 'all' && <input type="hidden" name="category" value={category} />}
+        <label class="relative">
+          <span class="sr-only">{copy.search}</span>
+          <input
+            type="search"
+            name="q"
+            value={q ?? ''}
+            placeholder={copy.searchPlaceholder}
+            class="w-52 rounded-sm border border-line bg-white px-3 py-2 text-sm placeholder:text-muted/70 focus:border-ink focus:outline-none"
+          />
+        </label>
+        <label class="relative">
+          <span class="sr-only">{copy.sort}</span>
+          <select
+            name="sort"
+            class="appearance-none rounded-sm border border-line bg-white py-2 ps-3 pe-8 text-sm focus:border-ink focus:outline-none"
+            onchange=""
+          >
+            {Object.entries(copy.sorts).map(([value, label]) => (
+              <option value={value} selected={sort === value}>{label}</option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" class="rounded-sm bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink-soft">اعمال</button>
+      </form>
+    </div>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
+      <!-- ------------------------------------------------ filters (links) -->
+      <aside class="space-y-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-muted">{copy.filters}</h2>
+          {activeFilterCount > 0 && (
+            <a href="/shop" class="text-[11px] text-accent underline decoration-dotted">{copy.clear}</a>
+          )}
+        </div>
+
+        <nav aria-label={copy.category}>
+          <h3 class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">{copy.category}</h3>
+          <ul class="space-y-1">
+            <li>
+              <a href={withParam('category', undefined)}
+                 class:list={['flex items-center justify-between rounded-xs px-2 py-1.5 text-sm', category === 'all' ? 'bg-paper-3 font-medium text-ink' : 'text-ink-soft hover:bg-paper-2']}>
+                {copy.all}<span class="font-mono text-[11px] text-muted">{products.length}</span>
+              </a>
+            </li>
+            {categories.map((c) => (
+              <li>
+                <a href={withParam('category', c.id)}
+                   class:list={['flex items-center justify-between rounded-xs px-2 py-1.5 text-sm', category === c.id ? 'bg-paper-3 font-medium text-ink' : 'text-ink-soft hover:bg-paper-2']}>
+                  {c.name[lang]}<span class="font-mono text-[11px] text-muted">{counts[c.id]}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div>
+          <h3 class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">{copy.color}</h3>
+          <div class="flex flex-wrap gap-2">
+            {allColorways.map((c) => (
+              <a
+                href={withParam('color', color === c.id ? undefined : c.id)}
+                title={c.name[lang]}
+                aria-label={c.name[lang]}
+                aria-pressed={color === c.id}
+                class:list={['size-7 rounded-full border ring-1 ring-black/10 transition', color === c.id ? 'border-ink ring-2 ring-ink' : 'border-white hover:scale-110']}
+                style={`background:${c.colors.mesh}`}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3 class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">{copy.size}</h3>
+          <div class="grid grid-cols-4 gap-1.5">
+            {allSizes.map((s) => (
+              <a
+                href={withParam('size', size === s ? undefined : s)}
+                class:list={['rounded-xs border py-1.5 text-center text-xs transition', size === s ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink-soft hover:border-muted']}>
+                {s}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3 class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">{copy.price}</h3>
+          <form method="get" action="/shop" class="flex items-center gap-1.5">
+            {category !== 'all' && <input type="hidden" name="category" value={category} />}
+            <input type="number" name="min" min={priceRange.min} max={priceRange.max} value={min ?? ''} placeholder={String(priceRange.min)}
+              class="w-full rounded-xs border border-line bg-white px-2 py-1.5 text-xs" />
+            <span class="text-muted">—</span>
+            <input type="number" name="max" min={priceRange.min} max={priceRange.max} value={max ?? ''} placeholder={String(priceRange.max)}
+              class="w-full rounded-xs border border-line bg-white px-2 py-1.5 text-xs" />
+            <button type="submit" class="shrink-0 rounded-xs bg-paper-3 px-2 py-1.5 text-xs">↩</button>
+          </form>
+        </div>
+      </aside>
+
+      <!-- ------------------------------------------------------- results -->
+      <section>
+        {results.length === 0 ? (
+          <div class="rounded-md border border-dashed border-line bg-paper-2 p-16 text-center">
+            <p class="text-sm text-muted">{copy.empty}</p>
+            <a href="/shop" class="mt-3 inline-block text-sm text-accent underline">{copy.clear}</a>
+          </div>
+        ) : (
+          <div class="grid grid-cols-2 gap-4 xl:grid-cols-3">
+            {results.map((p, i) => <ProductCard product={p} lang={lang} priority={i < 3} />)}
+          </div>
+        )}
+      </section>
+    </div>
+  </div>
+</Base>

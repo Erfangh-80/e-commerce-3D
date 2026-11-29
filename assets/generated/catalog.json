@@ -1,0 +1,125 @@
+{
+  "generatedAt": "2026-11-29T06:20:54.796Z",
+  "items": [
+    {
+      "id": "runner-a1",
+      "silhouette": "runner",
+      "colorway": "crimson",
+      "name": {
+        "fa": "رانر ای‌وان",
+        "en": "Runner A1"
+      },
+      "price": 129
+    },
+    {
+      "id": "runner-a2",
+      "silhouette": "runner",
+      "colorway": "glacier",
+      "name": {
+        "fa": "رانر ای‌تو",
+        "en": "Runner A2"
+      },
+      "price": 139
+    },
+    {
+      "id": "runner-a3",
+      "silhouette": "runner",
+      "colorway": "olive",
+      "name": {
+        "fa": "رانر ای‌تری",
+        "en": "Runner A3"
+      },
+      "price": 149
+    },
+    {
+      "id": "court-b1",
+      "silhouette": "court",
+      "colorway": "bone",
+      "name": {
+        "fa": "کورت بی‌وان",
+        "en": "Court B1"
+      },
+      "price": 109
+    },
+    {
+      "id": "court-b2",
+      "silhouette": "court",
+      "colorway": "midnight",
+      "name": {
+        "fa": "کورت بی‌تو",
+        "en": "Court B2"
+      },
+      "price": 119
+    },
+    {
+      "id": "court-b3",
+      "silhouette": "court",
+      "colorway": "sand",
+      "name": {
+        "fa": "کورت بی‌تری",
+        "en": "Court B3"
+      },
+      "price": 115
+    },
+    {
+      "id": "high-c1",
+      "silhouette": "high",
+      "colorway": "onyx",
+      "name": {
+        "fa": "های سی‌وان",
+        "en": "High C1"
+      },
+      "price": 169
+    },
+    {
+      "id": "high-c2",
+      "silhouette": "high",
+      "colorway": "cobalt",
+      "name": {
+        "fa": "های سی‌تو",
+        "en": "High C2"
+      },
+      "price": 179
+    },
+    {
+      "id": "high-c3",
+      "silhouette": "high",
+      "colorway": "wheat",
+      "name": {
+        "fa": "های سی‌تری",
+        "en": "High C3"
+      },
+      "price": 175
+    },
+    {
+      "id": "kids-d1",
+      "silhouette": "kids",
+      "colorway": "bubblegum",
+      "name": {
+        "fa": "کیدز دی‌وان",
+        "en": "Kids D1"
+      },
+      "price": 79
+    },
+    {
+      "id": "kids-d2",
+      "silhouette": "kids",
+      "colorway": "aqua",
+      "name": {
+        "fa": "کیدز دی‌تو",
+        "en": "Kids D2"
+      },
+      "price": 82
+    },
+    {
+      "id": "kids-d3",
+      "silhouette": "kids",
+      "colorway": "sunbeam",
+      "name": {
+        "fa": "کیدز دی‌تری",
+        "en": "Kids D3"
+      },
+      "price": 85
+    }
+  ]
+}

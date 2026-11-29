@@ -1,0 +1,16 @@
+---
+interface Props { title: string; subtitle?: string; href?: string; cta?: string; align?: 'start' | 'center' }
+const { title, subtitle, href, cta, align = 'start' } = Astro.props;
+---
+<div class:list={['flex flex-wrap items-end justify-between gap-3', align === 'center' && 'flex-col items-center text-center']}>
+  <div>
+    <h2 class="text-2xl font-semibold tracking-tight text-ink md:text-3xl">{title}</h2>
+    {subtitle && <p class="mt-1 text-sm text-muted">{subtitle}</p>}
+  </div>
+  {href && cta && (
+    <a href={href} class="group inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:text-accent">
+      {cta}
+      <span class="transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" aria-hidden="true">←</span>
+    </a>
+  )}
+</div>
