@@ -208,13 +208,16 @@ export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; p
               {/* the photo is always underneath: the stage is never blank while
                   the model downloads, and it doubles as the loading poster */}
               {gallery === '3d' && (
+                // absolute, like the canvas: a static poster would take the flow
+                // slot first and push the canvas 578px below the stage, which is
+                // exactly why the model "did not load" — it rendered off-frame
                 <img
                   src={product.images[0]}
                   alt=""
                   aria-hidden="true"
                   width="1200"
                   height="900"
-                  className={`size-full object-cover transition-opacity duration-500 ${loaded ? 'opacity-0' : 'opacity-100'}`}
+                  className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ${loaded ? 'opacity-0' : 'opacity-100'}`}
                 />
               )}
               {gallery === '3d' && stageVisible && <ShoeViewer
@@ -358,7 +361,7 @@ export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; p
             <div className="mb-2 flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">{t.parts}</h2>
               <button type="button" onClick={removePart} className="text-[11px] text-muted underline decoration-dotted hover:text-ink">
-                {lang === 'fa' ? 'حذف رنگ این بخش' : 'Clear this part'}
+                {lang === 'fa' ? 'پاک کردن رنگ بخش' : 'Clear this part'}
               </button>
             </div>
             <div className="flex flex-wrap gap-2">

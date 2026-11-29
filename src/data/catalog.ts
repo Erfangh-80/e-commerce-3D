@@ -179,7 +179,7 @@ export const products: Product[] = [
   },
 ];
 
-export type SortKey = 'newest' | 'price_asc' | 'price_desc' | 'popular';
+export type SortKey = 'newest' | 'price_asc' | 'price_desc' | 'popular' | 'rating';
 
 export type ProductQuery = {
   category?: CategoryId | 'all';
@@ -210,6 +210,8 @@ export function queryProducts(query: ProductQuery): Product[] {
     case 'price_asc': list.sort((a, b) => a.price - b.price); break;
     case 'price_desc': list.sort((a, b) => b.price - a.price); break;
     case 'popular': list.sort((a, b) => b.reviews - a.reviews); break;
+    // rating alone rewards products with one lucky review; weight by volume
+    case 'rating': list.sort((a, b) => b.rating * Math.log(b.reviews + 1) - a.rating * Math.log(a.reviews + 1)); break;
     default: list.sort((a, b) => Number(b.ribbon === 'new') - Number(a.ribbon === 'new'));
   }
   return list;
@@ -235,3 +237,112 @@ export const priceRange = {
   min: Math.min(...products.map((p) => p.price)),
   max: Math.max(...products.map((p) => p.price)),
 };
+
+/* ------------------------------------------------------------------ content
+ * Editorial data for the landing page. Kept here next to the catalog so the
+ * Express API can serve it as one payload later, and so every section is typed
+ * rather than hard-coded in markup.
+ * ---------------------------------------------------------------------- */
+
+export type Testimonial = {
+  id: string;
+  name: { fa: string; en: string };
+  city: { fa: string; en: string };
+  rating: number;
+  /** which product they bought, for the thumbnail */
+  productId: string;
+  body: { fa: string; en: string };
+  /** e.g. "قرمز کلاسیک" — the design they ordered */
+  design: { fa: string; en: string };
+};
+
+export const testimonials: Testimonial[] = [
+  {
+    id: 't1', name: { fa: 'سارا محمدی', en: 'Sara Mohammadi' }, city: { fa: 'تهران', en: 'Tehran' },
+    rating: 5, productId: 'runner-a1',
+    body: {
+      fa: 'قبل از خرید سه بار رنگ‌ها را عوض کردم و دقیقاً همان چیزی رسید که در سه‌بعدی دیده بودم. چیزی که همیشه نگرانش بودم — اختلاف رنگ عکس و واقعیت — اینجا وجود نداشت.',
+      en: 'I changed the colours three times before ordering and got exactly what I saw in 3D. The usual gap between the photo and the real thing simply was not there.',
+    },
+    design: { fa: 'قرمز کلاسیک · بند سفید', en: 'Classic crimson · white laces' },
+  },
+  {
+    id: 't2', name: { fa: 'آرش کریمی', en: 'Arash Karimi' }, city: { fa: 'اصفهان', en: 'Isfahan' },
+    rating: 5, productId: 'court-b2',
+    body: {
+      fa: 'چرخاندن کفش با ماوس و دیدن زیره از همه طرف، تصمیم را ساده کرد. سایز هم دقیقاً اندازه بود؛ معمولاً بین ۴۲ و ۴۳ گیر می‌کردم.',
+      en: 'Rotating the shoe and checking the sole from every side made the decision easy. The size was spot on too — I usually bounce between 42 and 43.',
+    },
+    design: { fa: 'نیمه‌شب · زیره یخی', en: 'Midnight · glacier sole' },
+  },
+  {
+    id: 't3', name: { fa: 'نگار رستمی', en: 'Negar Rostami' }, city: { fa: 'شیراز', en: 'Shiraz' },
+    rating: 4, productId: 'high-c1',
+    body: {
+      fa: 'برای هدیه گرفتم و کد طراحی روی جعبه چاپ شده بود؛ جزئیات کوچکی که حس خوبی داد. کیفیت دوخت هم بالاتر از قیمتش است.',
+      en: 'I bought it as a gift and the design code was printed on the box — a small detail that felt considered. The stitching quality is above the price.',
+    },
+    design: { fa: 'زیتونی · پلاک طلایی', en: 'Olive · gold patch' },
+  },
+  {
+    id: 't4', name: { fa: 'مهدی توکلی', en: 'Mehdi Tavakoli' }, city: { fa: 'تبریز', en: 'Tabriz' },
+    rating: 5, productId: 'runner-a3',
+    body: {
+      fa: 'دو هفته هر روز پوشیدم؛ زیره نه فرورفت و نه رنگش رفت. ولی بهترین بخشش این بود که می‌توانستم بند را با رویه هم‌رنگ کنم.',
+      en: 'Wore them daily for two weeks — the sole neither flattened nor faded. The best part was matching the laces to the upper myself.',
+    },
+    design: { fa: 'کبالت · بند هم‌رنگ', en: 'Cobalt · tonal laces' },
+  },
+  {
+    id: 't5', name: { fa: 'لیلا احمدی', en: 'Leila Ahmadi' }, city: { fa: 'مشهد', en: 'Mashhad' },
+    rating: 5, productId: 'kids-d2',
+    body: {
+      fa: 'برای دخترم گرفتم. خودش رنگ‌ها را انتخاب کرد و تا رسیدن سفارش هر روز صفحه را باز می‌کرد. تجربهٔ خریدش سرگرمی هم بود.',
+      en: 'Bought these for my daughter. She picked the colours herself and checked the page daily until it arrived. The purchase was half the fun.',
+    },
+    design: { fa: 'صورتی · نوار کناری سفید', en: 'Pink · white stripes' },
+  },
+  {
+    id: 't6', name: { fa: 'بابک صادقی', en: 'Babak Sadeghi' }, city: { fa: 'کرج', en: 'Karaj' },
+    rating: 4, productId: 'court-b1',
+    body: {
+      fa: 'پرداخت ساده بود و سفارش دو روزه رسید. تنها نکته این بود که کاش تعداد رنگ‌های آماده بیشتر بود — ولی با انتخابگر دلخواه هر رنگی می‌شد ساخت.',
+      en: 'Checkout was quick and the order arrived in two days. Only wish there were more preset colours — though the custom picker covered it.',
+    },
+    design: { fa: 'استخوانی · نوار قهوه‌ای', en: 'Bone · taupe stripes' },
+  },
+];
+
+/** Photo-led hero slides. Each is a real product with a colorway to match. */
+export type HeroSlide = {
+  id: string;
+  productId: string;
+  kicker: { fa: string; en: string };
+  title: { fa: string; en: string };
+  body: { fa: string; en: string };
+  tone: 'light' | 'dark' | 'accent';
+};
+
+export const heroSlides: HeroSlide[] = [
+  {
+    id: 'h1', productId: 'runner-a1', tone: 'light',
+    kicker: { fa: 'نسخهٔ سه‌بعدی', en: 'The 3D edition' },
+    title: { fa: 'کفشی که خودت رنگ می‌کنی', en: 'The sneaker you colour yourself' },
+    body: {
+      fa: 'هر بخش را جدا رنگ کن — رویه، زیره، بند، نوار کناری — و همان لحظه ببین. بعد همان طراحی را بخر.',
+      en: 'Colour each part on its own — upper, sole, laces, stripes — and see it instantly. Then buy exactly that.',
+    },
+  },
+  {
+    id: 'h2', productId: 'high-c1', tone: 'dark',
+    kicker: { fa: 'مجموعهٔ محدود', en: 'Limited collection' },
+    title: { fa: 'رویهٔ بافت، نوار کناری چرم', en: 'Knit upper, leather stripes' },
+    body: { fa: 'چهل جفت شماره‌دار، با جعبهٔ اختصاصی و کد طراحی چاپ‌شده.', en: 'Forty numbered pairs, in a dedicated box with the design code printed on it.' },
+  },
+  {
+    id: 'h3', productId: 'court-b3', tone: 'accent',
+    kicker: { fa: 'تازه رسیده', en: 'Just landed' },
+    title: { fa: 'زیرهٔ نرم برای روزهای طولانی', en: 'A soft sole for long days' },
+    body: { fa: 'فوم دولایه با لاستیک پاشنه — سبک، بی‌صدا، و آمادهٔ هر روز.', en: 'Dual-density foam with a rubber heel — light, quiet, ready for every day.' },
+  },
+];

@@ -31,8 +31,10 @@ let count = 0;
 for (const [name, colors] of Object.entries(colorways)) {
   for (const [idx, cfg] of Object.entries(VIEWS)) {
     const png = render(parts, {
-      width: 1200, height: 900, bg: '#F4F1EA', colors, mode: 'color',
-      autoFit: true, fit: 1.06, target: [0, 0.05, 0], ...cfg,
+      width: 960, height: 720, bg: '#F4F1EA', colors, mode: 'color',
+      // 0.75 fills the frame: at 1.06 the shoe occupied ~45% of the canvas, which
+      // made every product card look empty at display size
+      autoFit: true, fit: 0.75, target: [0, 0.05, 0], ...cfg,
     });
     fs.writeFileSync(join(outRoot, `${name}-${idx}.png`), png);
     count++;

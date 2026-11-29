@@ -93,3 +93,20 @@ export function useCart() {
 export function getCartSnapshot() {
   return state;
 }
+
+/** Plain subscription for non-React consumers (the header badge script). */
+export function subscribeCart(fn: () => void) {
+  // initialise the store the same way the hook does
+  if (!hydrated && typeof window !== 'undefined') {
+    hydrated = true;
+    state = read();
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        state = read();
+        listeners.forEach((l) => l());
+      }
+    });
+  }
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
