@@ -9,11 +9,14 @@
     "gen:models": "node tools/model-gen/generate.mjs",
     "check:models": "node tools/model-gen/validate.mjs",
     "check": "astro check",
-    "gen:images": "node scripts/render-catalog.mjs"
+    "gen:images": "node scripts/render-catalog.mjs",
+    "test": "node --experimental-strip-types tests/cart.test.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.14",
     "@astrojs/react": "^7.1.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/vazirmatn": "^5.3.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@tailwindcss/vite": "^4.3.5",

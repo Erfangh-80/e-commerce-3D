@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCart } from '../../lib/cart-store';
+import { toast } from '../ui/toast';
+import { toCents } from '../../lib/cart';
 import ShoeViewer from './ShoeViewer';
 import {
   PALETTE, PART_ORDER, conicRing, decodeDesign, encodeDesign, isValidHex, model,
@@ -63,6 +66,20 @@ export type StudioProduct = {
   colorways: { id: string; name: { fa: string; en: string }; colors: PartColors }[];
 };
 
+/** Which colourway the buyer is closest to, for the cart line + swatch. */
+function nearestColorway(product: StudioProduct, colors: PartColors) {
+  let best = product.colorways[0];
+  let bestScore = Infinity;
+  for (const c of product.colorways) {
+    let score = 0;
+    for (const [part, hex] of Object.entries(c.colors)) {
+      if (colors[part as keyof PartColors] !== hex) score++;
+    }
+    if (score < bestScore) { bestScore = score; best = c; }
+  }
+  return best;
+}
+
 export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; product: StudioProduct }) {
   const t = T[lang];
   const parts = model.parts;
@@ -71,13 +88,29 @@ export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; p
   const [colors, setColors] = useState<PartColors>(presets[0].colors);
   const [gallery, setGallery] = useState<number | '3d'>('3d');
   const [size, setSize] = useState<number | null>(null);
-  const [cartState, setCartState] = useState<'idle' | 'added'>('idle');
+  const cart = useCart();
   const [mode, setMode] = useState<'off' | 'view' | 'customize'>('view');
   const [activePart, setActivePart] = useState<PartCode>('mesh');
   const [loaded, setLoaded] = useState<{ loadMs: number; meshCount: number } | null>(null);
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const customInput = useRef<HTMLInputElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageVisible, setStageVisible] = useState(false);
+
+  // Do not create a WebGL context until the stage is about to be seen. On a
+  // cold load this is the difference between parsing 500 KB of geometry while
+  // the page is still painting, and doing it when the user is actually looking.
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setStageVisible(true); return; }
+    const io = new IntersectionObserver(
+      (entries) => { if (entries.some((e) => e.isIntersecting)) { setStageVisible(true); io.disconnect(); } },
+      { rootMargin: '200px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // restore a shared design (?design=…) or the last local draft
   useEffect(() => {
@@ -160,7 +193,7 @@ export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; p
     <section className="container-page grid gap-8 pb-24 pt-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-12">
       {/* ---------------------------------------------------------- stage */}
       <div className="min-w-0">
-        <div className="relative overflow-hidden rounded-xl border border-line bg-stage stage-grid">
+        <div ref={stageRef} className="relative overflow-hidden rounded-xl border border-line bg-stage stage-grid">
           <div className="relative aspect-[4/3] w-full">
             <div className="absolute inset-0">
               {gallery !== '3d' && (
@@ -172,7 +205,19 @@ export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; p
                   className="size-full object-cover"
                 />
               )}
-              {gallery === '3d' && <ShoeViewer
+              {/* the photo is always underneath: the stage is never blank while
+                  the model downloads, and it doubles as the loading poster */}
+              {gallery === '3d' && (
+                <img
+                  src={product.images[0]}
+                  alt=""
+                  aria-hidden="true"
+                  width="1200"
+                  height="900"
+                  className={`size-full object-cover transition-opacity duration-500 ${loaded ? 'opacity-0' : 'opacity-100'}`}
+                />
+              )}
+              {gallery === '3d' && stageVisible && <ShoeViewer
                 url={model.modelUrl}
                 parts={parts}
                 colors={colors}
@@ -183,7 +228,7 @@ export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; p
                 onPickPart={(p) => { setActivePart(p); setMode('customize'); }}
                 onLoaded={setLoaded}
                 spin={mode === 'view'}
-              />}
+                />}
             </div>
 
             {/* top-left control cluster */}
@@ -417,18 +462,42 @@ export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; p
           <button
             type="button"
             onClick={() => {
-              setCartState('added');
-              setTimeout(() => setCartState('idle'), 2000);
+              if (!size) return;
+              const colorway = nearestColorway(product, colors);
+              cart.add({
+                productId: product.id,
+                slug: product.slug,
+                name: product.name,
+                size,
+                colorwayId: colorway.id,
+                colorwayName: colorway.name,
+                colors,
+                designCode,
+                unitPrice: toCents(product.price),
+                image: product.images[0],
+              });
+              toast({
+                title: lang === 'fa' ? 'به سبد اضافه شد' : 'Added to cart',
+                body: `${product.name[lang]} · ${lang === 'fa' ? 'سایز' : 'size'} ${size}`,
+                tone: 'success',
+                action: { label: lang === 'fa' ? 'دیدن سبد خرید' : 'View cart', href: lang === 'fa' ? '/cart' : '/en/cart' },
+              });
             }}
             disabled={!size}
-            className="mt-4 w-full rounded-sm bg-accent px-4 py-3.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
+            className="btn btn-accent mt-4 w-full"
           >
-            {cartState === 'added'
-              ? (lang === 'fa' ? '✓ به سبد اضافه شد' : '✓ Added to cart')
-              : size
-                ? (lang === 'fa' ? 'افزودن به سبد خرید' : 'Add to cart')
-                : (lang === 'fa' ? 'اول سایز را انتخاب کن' : 'Choose a size first')}
+            {size
+              ? (lang === 'fa' ? 'افزودن به سبد خرید' : 'Add to cart')
+              : (lang === 'fa' ? 'اول سایز را انتخاب کن' : 'Choose a size first')}
           </button>
+
+          {/* size is a hard requirement, and the reason must be visible inline —
+              not discovered only when the button refuses to work */}
+          {!size && (
+            <p className="mt-1.5 text-center text-[11px] text-muted" role="status">
+              {lang === 'fa' ? 'یک سایز انتخاب کن تا دکمه فعال شود.' : 'Pick a size to enable this button.'}
+            </p>
+          )}
 
           {/* ---- actions */}
           <div className="mt-3 grid grid-cols-2 gap-2">

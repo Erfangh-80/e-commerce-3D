@@ -1,6 +1,25 @@
 ---
-interface Props { lang?: 'fa' | 'en'; title?: string }
-const { lang = 'fa', title = 'Kicks — فروشگاه کفش سه‌بعدی' } = Astro.props;
+import '../styles/global.css';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import CartBadge from '../components/ui/CartBadge';
+import Toaster from '../components/ui/Toaster';
+
+interface Props {
+  lang?: 'fa' | 'en';
+  title?: string;
+  description?: string;
+  /** used for the active nav state and the language switch */
+  path?: string;
+  noindex?: boolean;
+}
+const {
+  lang = 'fa',
+  title = 'Kicks — فروشگاه کفش سه‌بعدی',
+  description = 'کفش را در سه‌بعدی ببین، رنگ هر بخش را خودت انتخاب کن، و همان طراحی را بخر.',
+  path = Astro.url.pathname,
+  noindex = false,
+} = Astro.props;
 const dir = lang === 'fa' ? 'rtl' : 'ltr';
 ---
 <!doctype html>
@@ -9,45 +28,34 @@ const dir = lang === 'fa' ? 'rtl' : 'ltr';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content="فروشگاه کفش سه‌بعدی — رنگ هر بخش کفش را خودت انتخاب کن." />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" />
-  </head>
-  <body class="min-h-dvh antialiased">
-    <header class="sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur">
-      <div class="container-page flex h-16 items-center justify-between">
-        <a href="/" class="flex items-baseline gap-2">
-          <span class="text-lg font-black tracking-tight">KICKS</span>
-          <span class="rounded-xs bg-ink px-1.5 py-0.5 text-[9px] font-bold tracking-widest text-white">3D</span>
-        </a>
-        <nav class="hidden items-center gap-6 text-sm text-ink-soft md:flex">
-          <a href="/" class="hover:text-ink">فروشگاه</a>
-          <a href="/#categories" class="hover:text-ink">دسته‌بندی</a>
-          <a href="/#new" class="hover:text-ink">جدیدها</a>
-        </nav>
-        <div class="flex items-center gap-2">
-          <a href="/en" class="rounded-pill border border-line px-3 py-1.5 text-xs text-ink-soft hover:bg-paper-2">
-            {lang === 'fa' ? 'EN' : 'فا'}
-          </a>
-          <a href="/cart" class="relative rounded-pill bg-ink px-4 py-2 text-xs font-medium text-white hover:bg-ink-soft">
-            سبد خرید
-          </a>
-        </div>
-      </div>
-    </header>
+    <meta name="theme-color" content="#fbf9f5" />
 
-    <main>
+    <!-- font files are self-hosted and preloaded: the Arabic subset is the one
+         that blocks first paint on Persian pages, so it goes first -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin
+      href="/fonts/vazirmatn-arabic.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin
+      href="/fonts/vazirmatn-latin.woff2" />
+
+    <link rel="alternate" hreflang="fa" href={path.replace(/^\/en/, '') || '/'} />
+    <link rel="alternate" hreflang="en" href={`/en${path.replace(/^\/en/, '') === '/' ? '' : path.replace(/^\/en/, '')}`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+  </head>
+  <body class="flex min-h-dvh flex-col antialiased">
+    <Header lang={lang} path={path} />
+
+    <main id="main" class="flex-1">
       <slot />
     </main>
 
-    <footer class="border-t border-line bg-paper-2">
-      <div class="container-page flex flex-col gap-4 py-10 text-sm text-muted md:flex-row md:items-center md:justify-between">
-        <p>© 2026 Kicks — نمونهٔ فروشگاه سه‌بعدی با Astro، React Three Fiber و Express.</p>
-        <nav class="flex gap-5">
-          <a href="/" class="hover:text-ink">فروشگاه</a>
-          <a href="/design-system" class="hover:text-ink">سیستم طراحی</a>
-          <a href="/api/docs" class="hover:text-ink">API</a>
-        </nav>
-      </div>
-    </footer>
+    <Footer lang={lang} />
+
+    <CartBadge lang={lang} client:idle />
+    <Toaster client:idle closeLabel={lang === 'fa' ? 'بستن' : 'Dismiss'} label={lang === 'fa' ? 'اعلان‌ها' : 'Notifications'} />
   </body>
 </html>
