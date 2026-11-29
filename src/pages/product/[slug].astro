@@ -1,0 +1,105 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/global.css';
+import ProductCard from '../../components/ProductCard.astro';
+import ProductStudio from '../../components/three/ProductStudio';
+import { categories, products } from '../../data/catalog';
+
+const { slug } = Astro.params;
+const product = products.find((p) => p.slug === slug);
+if (!product) return Astro.redirect('/404');
+const lang = 'fa' as const;
+const category = categories.find((c) => c.id === product.category)!;
+const related = products.filter((p) => p.id !== product.id && p.category === product.category).slice(0, 3);
+const fallback = products.filter((p) => p.id !== product.id).slice(0, 3);
+const suggestions = related.length ? related : fallback;
+
+const specs = [
+  ['رویه', 'بافت مهندسی‌شده با نوار کناری چرم'],
+  ['زیره', 'فوم دو‌لایه با لاستیک پاشنه'],
+  ['وزن', '۲۴۰ گرم (سایز ۴۲)'],
+  ['ساخت', 'ویتنام'],
+];
+---
+<Base lang={lang} title={`${product.name[lang]} — Kicks`}>
+  <nav class="container-page flex items-center gap-1.5 py-4 text-[11px] text-muted" aria-label="مسیر">
+    <a href="/shop" class="hover:text-ink">فروشگاه</a>
+    <span aria-hidden="true">/</span>
+    <a href={`/shop?category=${category.id}`} class="hover:text-ink">{category.name[lang]}</a>
+    <span aria-hidden="true">/</span>
+    <span class="text-ink">{product.name[lang]}</span>
+  </nav>
+
+  <!-- the studio replaces the hero image area: gallery + live 3D + customizer -->
+  <ProductStudio product={product} lang={lang} client:only="react" />
+
+  <div class="container-page grid gap-10 pb-20 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-12">
+    <div class="space-y-10">
+      <section>
+        <h2 class="text-lg font-semibold">دربارهٔ این محصول</h2>
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
+          {product.tagline[lang]} — رویهٔ بافت با نوار کناری چرم، آستر نرم و زیرهٔ فوم که برای
+          استفادهٔ روزانه ساخته شده است. همهٔ بخش‌های قابل مشاهده را می‌توانی در نمایش سه‌بعدی
+          جداگانه رنگ کنی و همان ترکیب را سفارش دهی.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-semibold">مشخصات</h2>
+        <dl class="mt-3 divide-y divide-line rounded-md border border-line bg-white">
+          {specs.map(([k, v]) => (
+            <div class="flex items-start justify-between gap-6 px-4 py-3">
+              <dt class="text-xs font-medium uppercase tracking-wider text-muted">{k}</dt>
+              <dd class="text-end text-sm text-ink-soft">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section>
+        <h2 class="text-lg font-semibold">نظرها</h2>
+        <div class="mt-3 rounded-md border border-line bg-white p-5">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl font-semibold">{product.rating.toFixed(1)}</span>
+            <div>
+              <div class="text-sm text-sand" aria-hidden="true">{'★'.repeat(Math.round(product.rating))}<span class="text-line">{'★'.repeat(5 - Math.round(product.rating))}</span></div>
+              <p class="text-[11px] text-muted">{product.reviews} نظر ثبت‌شده</p>
+            </div>
+          </div>
+          <p class="mt-4 border-t border-line pt-4 text-sm leading-relaxed text-ink-soft">
+            «کیفیت رویه عالیه و رنگ‌هایی که انتخاب کردم دقیقاً همون چیزی بود که روی مدل سه‌بعدی دیدم.»
+          </p>
+          <p class="mt-2 text-[11px] text-muted">— خریدار تأییدشده</p>
+        </div>
+      </section>
+    </div>
+
+    <aside class="space-y-4">
+      <div class="rounded-md border border-line bg-white p-5">
+        <h3 class="text-sm font-semibold">ارسال و بازگشت</h3>
+        <ul class="mt-3 space-y-2 text-xs text-ink-soft">
+          <li class="flex items-start gap-2"><span class="mt-1 size-1.5 shrink-0 rounded-full bg-ink" />ارسال رایگان برای سفارش بالای ۱۰۰ دلار</li>
+          <li class="flex items-start gap-2"><span class="mt-1 size-1.5 shrink-0 rounded-full bg-ink" />۳۰ روز مهلت بازگشت بدون سؤال</li>
+          <li class="flex items-start gap-2"><span class="mt-1 size-1.5 shrink-0 rounded-full bg-ink" />پرداخت در محیط آزمایشی (mock) انجام می‌شود</li>
+        </ul>
+      </div>
+      <div class="rounded-md border border-dashed border-line bg-paper-2 p-5">
+        <h3 class="text-sm font-semibold">کد طراحی</h3>
+        <p class="mt-1 text-xs leading-relaxed text-muted">
+          هر ترکیبی که می‌سازی یک کد یکتا دارد. همان کد روی سفارش ثبت می‌شود تا تیم تولید
+          دقیقاً بداند چه چیزی بسازد.
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="container-page pb-24">
+    <div class="flex items-end justify-between">
+      <h2 class="text-2xl font-semibold tracking-tight">شاید این‌ها را هم بخواهی</h2>
+      <a href={`/shop?category=${category.id}`} class="text-sm text-ink hover:text-accent">همه ←</a>
+    </div>
+    <div class="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-3">
+      {suggestions.map((p) => <ProductCard product={p} lang={lang} />)}
+    </div>
+  </section>
+</Base>

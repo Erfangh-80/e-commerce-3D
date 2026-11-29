@@ -1,6 +1,6 @@
 import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, OrbitControls } from '@react-three/drei';
-import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { PartCode, PartColors } from '../../lib/model-meta';
@@ -114,9 +114,10 @@ function useShoeModel(url: string, parts: PartCode[]) {
         setState({ wrapper, map, error: null, loadMs: Math.round(performance.now() - started) });
       },
       undefined,
-      (err) => {
+      (err: unknown) => {
         if (cancelled) return;
-        setState({ wrapper: null, map: new Map(), error: String(err?.message ?? err ?? 'load failed') });
+        const message = err instanceof Error ? err.message : String(err ?? 'load failed');
+        setState({ wrapper: null, map: new Map(), error: message });
       },
     );
     return () => { cancelled = true; };

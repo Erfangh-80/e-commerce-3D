@@ -49,11 +49,29 @@ const T = {
 
 type Lang = 'fa' | 'en';
 
-export default function ProductStudio({ lang = 'fa' }: { lang?: Lang }) {
+export type StudioProduct = {
+  id: string;
+  slug: string;
+  name: { fa: string; en: string };
+  tagline: { fa: string; en: string };
+  price: number;
+  compareAt?: number;
+  sizes: number[];
+  images: string[];
+  rating: number;
+  reviews: number;
+  colorways: { id: string; name: { fa: string; en: string }; colors: PartColors }[];
+};
+
+export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; product: StudioProduct }) {
   const t = T[lang];
   const parts = model.parts;
+  const presets = product.colorways;
   const [presetIndex, setPresetIndex] = useState(0);
-  const [colors, setColors] = useState<PartColors>(model.presets[0].colors);
+  const [colors, setColors] = useState<PartColors>(presets[0].colors);
+  const [gallery, setGallery] = useState<number | '3d'>('3d');
+  const [size, setSize] = useState<number | null>(null);
+  const [cartState, setCartState] = useState<'idle' | 'added'>('idle');
   const [mode, setMode] = useState<'off' | 'view' | 'customize'>('view');
   const [activePart, setActivePart] = useState<PartCode>('mesh');
   const [loaded, setLoaded] = useState<{ loadMs: number; meshCount: number } | null>(null);
@@ -67,27 +85,27 @@ export default function ProductStudio({ lang = 'fa' }: { lang?: Lang }) {
     const code = url.searchParams.get('design');
     if (code) {
       const decoded = decodeDesign(code, parts);
-      if (decoded) { setColors({ ...model.presets[0].colors, ...decoded }); return; }
+      if (decoded) { setColors({ ...presets[0].colors, ...decoded }); return; }
     }
-    const draft = localStorage.getItem(`kicks:design:${model.id}`);
+    const draft = localStorage.getItem(`kicks:design:${product.id}`);
     if (draft) {
       try {
         const parsed = JSON.parse(draft) as PartColors;
-        setColors({ ...model.presets[0].colors, ...parsed });
+        setColors({ ...presets[0].colors, ...parsed });
       } catch { /* ignore */ }
     }
-  }, [parts]);
+  }, [parts, presets]);
 
   // persist drafts so a refresh keeps the shopper's work
   useEffect(() => {
-    localStorage.setItem(`kicks:design:${model.id}`, JSON.stringify(colors));
-  }, [colors]);
+    localStorage.setItem(`kicks:design:${product.id}`, JSON.stringify(colors));
+  }, [colors, product.id]);
 
   const applyPreset = useCallback((i: number) => {
     setPresetIndex(i);
-    setColors(model.presets[i].colors);
+    setColors(presets[i].colors);
     setSaved(false);
-  }, []);
+  }, [presets]);
 
   const setPartColor = useCallback((part: PartCode, hex: string) => {
     if (!isValidHex(hex)) return;
@@ -145,7 +163,16 @@ export default function ProductStudio({ lang = 'fa' }: { lang?: Lang }) {
         <div className="relative overflow-hidden rounded-xl border border-line bg-stage stage-grid">
           <div className="relative aspect-[4/3] w-full">
             <div className="absolute inset-0">
-              <ShoeViewer
+              {gallery !== '3d' && (
+                <img
+                  src={product.images[gallery]}
+                  alt={product.name[lang]}
+                  width="1200"
+                  height="900"
+                  className="size-full object-cover"
+                />
+              )}
+              {gallery === '3d' && <ShoeViewer
                 url={model.modelUrl}
                 parts={parts}
                 colors={colors}
@@ -154,7 +181,7 @@ export default function ProductStudio({ lang = 'fa' }: { lang?: Lang }) {
                 onPickPart={(p) => { setActivePart(p); setMode('customize'); }}
                 onLoaded={setLoaded}
                 spin={mode === 'view'}
-              />
+              />}
             </div>
 
             {/* top-left control cluster */}
@@ -191,8 +218,37 @@ export default function ProductStudio({ lang = 'fa' }: { lang?: Lang }) {
           </div>
         </div>
 
-        {/* variant strip: preset swatches, one shows the live conic ring */}
-        <div className="mt-4 flex items-center gap-3 overflow-x-auto pb-1">
+        {/* gallery + variant strip: photos and the live 3D view side by side */}
+        <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1">
+          {product.images.map((src, i) => (
+            <button
+              key={src}
+              type="button"
+              onClick={() => setGallery(i)}
+              aria-pressed={gallery === i}
+              aria-label={`${lang === 'fa' ? 'تصویر' : 'Photo'} ${i + 1}`}
+              className={`size-16 shrink-0 overflow-hidden rounded-sm border p-[2px] transition ${
+                gallery === i ? 'border-ink' : 'border-line hover:border-muted'
+              }`}
+            >
+              <img src={src} alt="" width="1200" height="900" loading="lazy" className="size-full rounded-xs object-cover" />
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setGallery('3d')}
+            aria-pressed={gallery === '3d'}
+            className={`relative size-16 shrink-0 overflow-hidden rounded-sm border p-[2px] transition ${
+              gallery === '3d' ? 'border-ink' : 'border-line hover:border-muted'
+            }`}
+          >
+            <img src={product.images[0]} alt="" width="1200" height="900" loading="lazy" className="size-full rounded-xs object-cover opacity-80" />
+            <span className="absolute inset-x-1 bottom-1 rounded-xs bg-ink/85 py-0.5 text-center text-[9px] font-bold tracking-widest text-white">3D</span>
+          </button>
+        </div>
+
+        {/* preset swatches; the first one shows the shopper's live colour mix */}
+        <div className="mt-3 flex items-center gap-3 overflow-x-auto pb-1">
           <div
             className="relative size-14 shrink-0 rounded-full border border-line p-[3px]"
             title={t.selected}
@@ -203,7 +259,7 @@ export default function ProductStudio({ lang = 'fa' }: { lang?: Lang }) {
               ✓
             </span>
           </div>
-          {model.presets.map((preset, i) => (
+          {presets.map((preset, i) => (
             <button
               key={preset.name.en}
               type="button"
@@ -232,17 +288,22 @@ export default function ProductStudio({ lang = 'fa' }: { lang?: Lang }) {
       <div className="min-w-0">
         <div className="rounded-xl border border-line bg-white p-5">
           <div className="flex items-baseline justify-between">
-            <h1 className="text-title text-ink">{model.name[lang]}</h1>
+            <h1 className="text-title text-ink">{product.name[lang]}</h1>
             <span className="font-mono text-sm text-muted">{designCode.slice(0, 14)}…</span>
           </div>
           <p className="mt-1 text-sm text-muted">
-            {lang === 'fa' ? 'کتانی ساق‌کوتاه با رویه بافت و نوار کناری' : 'Low-top knit sneaker with side stripes'}
+            {product.tagline[lang]}
           </p>
 
           <div className="mt-5 flex items-end gap-3">
-            <span className="text-2xl font-semibold tracking-tight">$129</span>
-            <span className="pb-1 text-sm text-muted line-through">$159</span>
-            <span className="mb-1 rounded-xs bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">-19%</span>
+            <span className="text-2xl font-semibold tracking-tight">${product.price}</span>
+            {product.compareAt && <span className="pb-1 text-sm text-muted line-through">${product.compareAt}</span>}
+            {product.compareAt && (
+              <span className="mb-1 rounded-xs bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
+                -{Math.round((1 - product.price / product.compareAt) * 100)}%
+              </span>
+            )}
+            <span className="ms-auto text-[11px] text-muted">★ {product.rating.toFixed(1)} ({product.reviews})</span>
           </div>
 
           {/* ---- part chips */}
@@ -317,8 +378,58 @@ export default function ProductStudio({ lang = 'fa' }: { lang?: Lang }) {
             </div>
           </div>
 
+          {/* ---- size */}
+          <div className="mt-6">
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">{lang === 'fa' ? 'سایز' : 'Size'}</h2>
+              <button type="button" className="text-[11px] text-muted underline decoration-dotted hover:text-ink">
+                {lang === 'fa' ? 'راهنمای سایز' : 'Size guide'}
+              </button>
+            </div>
+            <div className="grid grid-cols-6 gap-1.5">
+              {product.sizes.map((s) => {
+                const soldOut = s === product.sizes[product.sizes.length - 1];
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    disabled={soldOut}
+                    onClick={() => setSize(s)}
+                    aria-pressed={size === s}
+                    className={`relative rounded-xs border py-2 text-xs transition ${
+                      soldOut
+                        ? 'cursor-not-allowed border-line text-line line-through'
+                        : size === s
+                          ? 'border-ink bg-ink text-white'
+                          : 'border-line text-ink-soft hover:border-muted'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* ---- add to cart */}
+          <button
+            type="button"
+            onClick={() => {
+              setCartState('added');
+              setTimeout(() => setCartState('idle'), 2000);
+            }}
+            disabled={!size}
+            className="mt-4 w-full rounded-sm bg-accent px-4 py-3.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
+          >
+            {cartState === 'added'
+              ? (lang === 'fa' ? '✓ به سبد اضافه شد' : '✓ Added to cart')
+              : size
+                ? (lang === 'fa' ? 'افزودن به سبد خرید' : 'Add to cart')
+                : (lang === 'fa' ? 'اول سایز را انتخاب کن' : 'Choose a size first')}
+          </button>
+
           {/* ---- actions */}
-          <div className="mt-6 grid grid-cols-2 gap-2">
+          <div className="mt-3 grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => applyPreset(presetIndex)}
@@ -336,7 +447,7 @@ export default function ProductStudio({ lang = 'fa' }: { lang?: Lang }) {
             <button
               type="button"
               onClick={() => setSaved(true)}
-              className="col-span-2 rounded-sm bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-ink-soft active:scale-[0.995]"
+              className="col-span-2 rounded-sm border border-ink px-4 py-3 text-sm font-semibold text-ink transition hover:bg-paper-2 active:scale-[0.995]"
             >
               {saved ? `✓ ${t.saved}` : t.save}
             </button>

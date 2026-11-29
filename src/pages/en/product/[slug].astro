@@ -1,0 +1,36 @@
+---
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/global.css';
+import ProductCard from '../../../components/ProductCard.astro';
+import ProductStudio from '../../../components/three/ProductStudio';
+import { categories, products } from '../../../data/catalog';
+
+const { slug } = Astro.params;
+const product = products.find((p) => p.slug === slug);
+if (!product) return Astro.redirect('/en/shop');
+const lang = 'en' as const;
+const category = categories.find((c) => c.id === product.category)!;
+const related = products.filter((p) => p.id !== product.id && p.category === product.category);
+const suggestions = (related.length ? related : products.filter((p) => p.id !== product.id)).slice(0, 3);
+---
+<Base lang={lang} title={`${product.name.en} — Kicks`}>
+  <nav class="container-page flex items-center gap-1.5 py-4 text-[11px] text-muted" aria-label="Breadcrumb">
+    <a href="/en/shop" class="hover:text-ink">Shop</a>
+    <span aria-hidden="true">/</span>
+    <a href={`/en/shop?category=${category.id}`} class="hover:text-ink">{category.name.en}</a>
+    <span aria-hidden="true">/</span>
+    <span class="text-ink">{product.name.en}</span>
+  </nav>
+
+  <ProductStudio product={product} lang={lang} client:only="react" />
+
+  <section class="container-page pb-24">
+    <div class="flex items-end justify-between">
+      <h2 class="text-2xl font-semibold tracking-tight">You might also like</h2>
+      <a href={`/en/shop?category=${category.id}`} class="text-sm text-ink hover:text-accent">See all →</a>
+    </div>
+    <div class="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-3">
+      {suggestions.map((p) => <ProductCard product={p} lang={lang} />)}
+    </div>
+  </section>
+</Base>
