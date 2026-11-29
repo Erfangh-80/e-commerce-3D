@@ -8,7 +8,8 @@
     "preview": "astro preview --host 0.0.0.0 --port 4321",
     "gen:models": "node tools/model-gen/generate.mjs",
     "check:models": "node tools/model-gen/validate.mjs",
-    "check": "astro check"
+    "check": "astro check",
+    "gen:images": "node scripts/render-catalog.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.14",
@@ -28,5 +29,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22.5"
   }
 }
