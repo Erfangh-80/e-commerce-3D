@@ -207,7 +207,7 @@ export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; p
                   alt={product.name[lang]}
                   width="1200"
                   height="900"
-                  className="size-full object-cover"
+                  className="size-full object-contain"
                 />
               )}
               {/* the photo is always underneath: the stage is never blank while

@@ -175,16 +175,19 @@ export function render(parts, opts) {
   const buf = new Uint8Array(width * height * 3);
   const zbuf = new Float32Array(width * height).fill(Infinity);
 
-  // background: soft vertical gradient
+  // Background: a single flat colour, matching the page's stage surface.
+  //
+  // This used to be a vertical gradient (8% darker at the top). On a product
+  // card it read as a grey box, and no CSS colour could ever blend with it: the
+  // seam was there on all four edges. One flat, exact colour lets a card on
+  // --color-stage look like the shoe is standing on the page itself.
   const bgc = hexToRgb(bg);
   for (let y = 0; y < height; y++) {
-    const t = y / height;
-    const k = 1 - 0.08 * (1 - t);
     for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 3;
-      buf[i] = Math.min(255, bgc[0] * k);
-      buf[i + 1] = Math.min(255, bgc[1] * k);
-      buf[i + 2] = Math.min(255, bgc[2] * k);
+      buf[i] = bgc[0];
+      buf[i + 1] = bgc[1];
+      buf[i + 2] = bgc[2];
     }
   }
 

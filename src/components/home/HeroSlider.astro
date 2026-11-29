@@ -209,7 +209,9 @@ const TONE = {
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
-    object-fit: cover;
+    /* the render is 4:3 and already framed with air around the shoe — cropping
+       it only cut the toe and upscaled the pixels */
+    object-fit: contain;
     transition: transform 700ms var(--ease-out-soft);
   }
   .hero-visual:hover img { transform: scale(1.03); }

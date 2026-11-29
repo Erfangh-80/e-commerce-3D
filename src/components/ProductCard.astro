@@ -110,7 +110,10 @@ const href = `${prefix}/product/${product.slug}`;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    /* `cover` cropped the shoe against a frame that is exactly 4:3 already;
+       `contain` keeps the whole product and the flat render background matches
+       --color-stage, so the card reads as one surface instead of a grey box. */
+    object-fit: contain;
     transition: opacity 420ms var(--ease-out-soft), transform 700ms var(--ease-out-soft);
   }
   .card-img-alt { opacity: 0; }
