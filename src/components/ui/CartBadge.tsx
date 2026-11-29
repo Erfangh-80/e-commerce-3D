@@ -3,7 +3,9 @@
 // This renders nothing React-specific: it reads the cart and writes two DOM text
 // nodes that Astro already rendered. Shipping it as a plain script (not an
 // island) means pages without 3D never download React or three.js at all.
-import { getCartSnapshot, subscribeCart } from '../../lib/cart-store';
+// Import the React-free core directly: this module ships to every marketing
+// page, and a single import of the hook file would drag React along with it.
+import { getCartSnapshot, subscribeCart } from '../../lib/cart-core';
 
 const FA = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 const toFa = (n: number) => String(n).replace(/\d/g, (d) => FA[Number(d)]);

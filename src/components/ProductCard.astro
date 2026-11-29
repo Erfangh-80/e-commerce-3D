@@ -31,14 +31,17 @@ const href = `${prefix}/product/${product.slug}`;
       decoding="async"
       class="card-img"
     />
+    {/* The hover shot is a data attribute, not an <img src>: `loading="lazy"`
+        never defers an image the browser considers in-view, so every card used
+        to download both angles on first load (818 KB on /shop). It is attached
+        on first hover — pointer devices only, so touch never pays for it. */}
     <img
-      src={product.images[1]}
       alt=""
       aria-hidden="true"
       width="1200" height="900"
-      loading="lazy"
       decoding="async"
       class="card-img card-img-alt"
+      data-hover-src={product.images[1]}
     />
 
     <div class="card-badges">
@@ -207,3 +210,24 @@ const href = `${prefix}/product/${product.slug}`;
     .card:hover { transform: none; }
   }
 </style>
+
+<script>
+  // Attach the second angle only when a pointer first enters the card. Each card
+  // does this once; the browser cache serves every repeat hover.
+  const load = (img: HTMLImageElement) => {
+    const src = img.dataset.hoverSrc;
+    if (!src || img.src) return;
+    img.src = src;
+    delete img.dataset.hoverSrc;
+  };
+
+  if (matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll<HTMLAnchorElement>('.card-media').forEach((media) => {
+      const alt = media.querySelector<HTMLImageElement>('.card-img-alt');
+      if (!alt) return;
+      const warm = () => load(alt);
+      media.addEventListener('pointerenter', warm, { once: true });
+      media.addEventListener('focus', warm, { once: true });
+    });
+  }
+</script>

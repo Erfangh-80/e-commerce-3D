@@ -1,112 +1,42 @@
-// Client-side cart store.
+// React binding for the cart.
 //
-// Plain module + useSyncExternalStore instead of a context provider: the header
-// badge, the cart drawer, the PDP button and the checkout page all live in
-// different Astro islands, so they cannot share React context. A module-level
-// store with a localStorage back end lets every island observe the same state,
-// and `storage` events keep two open tabs in sync.
+// The state machine lives in ./cart-core (deliberately React-free) so that the
+// header badge script can read the cart without pulling a UI framework onto
+// pages that have none. This file only adapts it to a hook.
 
 import { useCallback, useSyncExternalStore } from 'react';
+import type { CartLine, CartState } from './cart';
 import {
-  addLine, clearCart, removeLine, setQty, totals,
-  type CartLine, type CartState,
-} from './cart';
+  addToCart, applyCouponCode, cartTotals, clearAll, getCartSnapshot,
+  removeCartLine, setLineQty, subscribeCart, STORAGE_KEY,
+} from './cart-core';
 
-const STORAGE_KEY = 'kicks:cart:v1';
+export { getCartSnapshot, subscribeCart, STORAGE_KEY };
+export { addToCart, cartTotals } from './cart-core';
+
 const EMPTY: CartState = { lines: [], coupon: null };
 
-let state: CartState = EMPTY;
-let hydrated = false;
-const listeners = new Set<() => void>();
-
-function read(): CartState {
-  if (typeof localStorage === 'undefined') return EMPTY;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return EMPTY;
-    const parsed = JSON.parse(raw) as CartState;
-    if (!Array.isArray(parsed?.lines)) return EMPTY;
-    // drop anything that no longer has the fields the UI relies on
-    const lines = parsed.lines.filter(
-      (l): l is CartLine =>
-        !!l && typeof l.key === 'string' && typeof l.unitPrice === 'number' && !!l.size,
-    );
-    return { lines, coupon: parsed.coupon ?? null };
-  } catch {
-    return EMPTY;
-  }
-}
-
-function persist(next: CartState) {
-  state = next;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    /* storage full or blocked — the in-memory cart still works */
-  }
-  listeners.forEach((l) => l());
-}
-
-function subscribe(fn: () => void) {
-  if (!hydrated && typeof window !== 'undefined') {
-    hydrated = true;
-    state = read();
-    window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY) {
-        state = read();
-        listeners.forEach((l) => l());
-      }
-    });
-  }
-  listeners.add(fn);
-  return () => listeners.delete(fn);
-}
-
-const getSnapshot = () => state;
-
 export function useCart() {
-  const cart = useSyncExternalStore(subscribe, getSnapshot, () => EMPTY);
-  const sum = totals(cart);
+  const cart = useSyncExternalStore(subscribeCart, getCartSnapshot, () => EMPTY);
+  const sum = cartTotals(cart);
 
   const add = useCallback((line: Omit<CartLine, 'key' | 'qty'>, qty = 1) => {
-    persist(addLine(state, line, qty));
+    addToCart(line, qty);
   }, []);
 
   const update = useCallback((key: string, qty: number) => {
-    persist(setQty(state, key, qty));
+    setLineQty(key, qty);
   }, []);
 
   const remove = useCallback((key: string) => {
-    persist(removeLine(state, key));
+    removeCartLine(key);
   }, []);
 
   const applyCoupon = useCallback((code: string | null) => {
-    persist({ ...state, coupon: code });
+    applyCouponCode(code);
   }, []);
 
-  const clear = useCallback(() => persist(clearCart()), []);
+  const clear = useCallback(() => clearAll(), []);
 
   return { cart, ...sum, add, update, remove, applyCoupon, clear };
-}
-
-/** Non-reactive reader for code that just needs the current total (e.g. badges). */
-export function getCartSnapshot() {
-  return state;
-}
-
-/** Plain subscription for non-React consumers (the header badge script). */
-export function subscribeCart(fn: () => void) {
-  // initialise the store the same way the hook does
-  if (!hydrated && typeof window !== 'undefined') {
-    hydrated = true;
-    state = read();
-    window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY) {
-        state = read();
-        listeners.forEach((l) => l());
-      }
-    });
-  }
-  listeners.add(fn);
-  return () => listeners.delete(fn);
 }
