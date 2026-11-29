@@ -1,0 +1,159 @@
+{
+  "id": "runner-a1",
+  "silhouette": "runner",
+  "silhouetteLabel": {
+    "fa": "رانینگ",
+    "en": "Runner"
+  },
+  "name": {
+    "fa": "رانر ای‌وان",
+    "en": "Runner A1"
+  },
+  "price": 129,
+  "currency": "USD",
+  "modelUrl": "/models/runner-a1/model.glb",
+  "parts": [
+    "mesh",
+    "sole",
+    "capToe",
+    "stripes",
+    "band",
+    "laces",
+    "eyelets",
+    "patch",
+    "lining"
+  ],
+  "partLabels": {
+    "mesh": [
+      "رویه",
+      "Upper"
+    ],
+    "sole": [
+      "زیره",
+      "Sole"
+    ],
+    "capToe": [
+      "نوک",
+      "Toe cap"
+    ],
+    "stripes": [
+      "نوار کناری",
+      "Side stripes"
+    ],
+    "band": [
+      "پاشنه",
+      "Heel counter"
+    ],
+    "laces": [
+      "بند",
+      "Laces"
+    ],
+    "eyelets": [
+      "سوراخ بند",
+      "Eyelets"
+    ],
+    "patch": [
+      "پلاک",
+      "Patch"
+    ],
+    "lining": [
+      "آستر",
+      "Lining"
+    ]
+  },
+  "presets": [
+    {
+      "name": {
+        "fa": "قرمز کلاسیک",
+        "en": "Classic Crimson"
+      },
+      "colors": {
+        "mesh": "#A3182B",
+        "sole": "#F4F1EC",
+        "capToe": "#E8E1D6",
+        "band": "#A3182B",
+        "laces": "#F7F5F2",
+        "eyelets": "#C8C2B8",
+        "patch": "#E0D7C9",
+        "lining": "#5C1A22"
+      }
+    },
+    {
+      "name": {
+        "fa": "شب‌قرمز",
+        "en": "Midnight Ember"
+      },
+      "colors": {
+        "mesh": "#7E1220",
+        "sole": "#1C1C1E",
+        "capToe": "#2A2A2E",
+        "band": "#7E1220",
+        "laces": "#1C1C1E",
+        "eyelets": "#6E6E73",
+        "patch": "#A3182B",
+        "lining": "#3A0E14"
+      }
+    },
+    {
+      "name": {
+        "fa": "شیر و قرمز",
+        "en": "Cream & Crimson"
+      },
+      "colors": {
+        "mesh": "#EFE9DE",
+        "sole": "#C9B8A4",
+        "capToe": "#A3182B",
+        "band": "#A3182B",
+        "laces": "#EFE9DE",
+        "eyelets": "#B4A894",
+        "patch": "#A3182B",
+        "lining": "#D8CDBE"
+      }
+    }
+  ],
+  "material": {
+    "mesh": {
+      "metallic": 0.02,
+      "roughness": 0.68
+    },
+    "sole": {
+      "metallic": 0,
+      "roughness": 0.44
+    },
+    "capToe": {
+      "metallic": 0.02,
+      "roughness": 0.34
+    },
+    "stripes": {
+      "metallic": 0.1,
+      "roughness": 0.32
+    },
+    "band": {
+      "metallic": 0.06,
+      "roughness": 0.38
+    },
+    "laces": {
+      "metallic": 0,
+      "roughness": 0.92
+    },
+    "eyelets": {
+      "metallic": 1,
+      "roughness": 0.26
+    },
+    "patch": {
+      "metallic": 0.55,
+      "roughness": 0.3
+    },
+    "lining": {
+      "metallic": 0,
+      "roughness": 0.88
+    }
+  },
+  "stats": {
+    "bytes": 1163744,
+    "triangles": 50770,
+    "vertices": 26571,
+    "parts": 9,
+    "generatedInMs": 128
+  }
+}
