@@ -79,7 +79,11 @@ function applyColors(map: PartMeshMap, colors: PartColors) {
   }
 }
 
-/** Centre the model on the origin and place it on y=0 so framing is stable. */
+/**
+ * Centre the model on the origin and place it on y=0 so framing is stable.
+ * `targetHeight` is the on-screen height in metres; the size picker varies it
+ * so a 46 really does look bigger than a 40.
+ */
 function normaliseTransform(scene: THREE.Object3D, targetHeight = 0.13) {
   const box = new THREE.Box3().setFromObject(scene);
   const size = box.getSize(new THREE.Vector3());
@@ -96,7 +100,7 @@ function normaliseTransform(scene: THREE.Object3D, targetHeight = 0.13) {
  * Loader
  * ------------------------------------------------------------------------- */
 
-function useShoeModel(url: string, parts: PartCode[]) {
+function useShoeModel(url: string, parts: PartCode[], targetHeight: number) {
   const [state, setState] = useState<{ wrapper: THREE.Group | null; map: PartMeshMap; error: string | null; loadMs?: number }>({
     wrapper: null, map: new Map(), error: null,
   });
@@ -110,7 +114,7 @@ function useShoeModel(url: string, parts: PartCode[]) {
       (gltf) => {
         if (cancelled) return;
         const { map } = prepareScene(gltf.scene, parts);
-        const { wrapper } = normaliseTransform(gltf.scene);
+        const { wrapper } = normaliseTransform(gltf.scene, targetHeight);
         setState({ wrapper, map, error: null, loadMs: Math.round(performance.now() - started) });
       },
       undefined,
@@ -121,7 +125,7 @@ function useShoeModel(url: string, parts: PartCode[]) {
       },
     );
     return () => { cancelled = true; };
-  }, [url, parts]);
+  }, [url, parts, targetHeight]);
 
   useEffect(() => () => {
     state.wrapper?.traverse((obj) => {
@@ -149,10 +153,12 @@ type Props = {
   onPickPart?: (p: PartCode) => void;
   onLoaded?: (info: { loadMs: number; meshCount: number }) => void;
   spin?: boolean;
+  /** on-screen height of the shoe in metres — grows with the selected size */
+  targetHeight?: number;
 };
 
-function ShoeRig({ url, parts, colors, mode, activePart, onPickPart, onLoaded, spin }: Props) {
-  const { wrapper, map, error, loadMs } = useShoeModel(url, parts);
+function ShoeRig({ url, parts, colors, mode, activePart, onPickPart, onLoaded, spin, targetHeight = 0.13 }: Props) {
+  const { wrapper, map, error, loadMs } = useShoeModel(url, parts, targetHeight);
   const controls = useRef<any>(null);
   const { invalidate } = useThree();
   const [hovered, setHovered] = useState<PartCode | null>(null);
@@ -180,18 +186,30 @@ function ShoeRig({ url, parts, colors, mode, activePart, onPickPart, onLoaded, s
     invalidate();
   }, [map, hovered, activePart, mode, invalidate]);
 
+  // Track press position so an orbit drag is not mistaken for a part click.
+  // Crucially we never stopPropagation on move/down: OrbitControls listens on
+  // the same canvas and would stop rotating in customise mode.
+  const pressRef = useRef<{ x: number; y: number; part?: PartCode } | null>(null);
+
   const handleMove = useCallback((e: any) => {
     if (mode !== 'customize') return;
-    e.stopPropagation();
     const part = e.object?.userData?.part as PartCode | undefined;
     if (part) setHovered(part);
   }, [mode]);
 
   const handleOut = useCallback(() => setHovered(null), []);
 
+  const handleDown = useCallback((e: any) => {
+    if (mode !== 'customize') return;
+    pressRef.current = { x: e.clientX, y: e.clientY, part: e.object?.userData?.part };
+  }, [mode]);
+
   const handleClick = useCallback((e: any) => {
     if (mode !== 'customize') return;
-    e.stopPropagation();
+    const press = pressRef.current;
+    pressRef.current = null;
+    // a drag that travelled more than a few pixels was a rotation, not a tap
+    if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 4) return;
     const part = e.object?.userData?.part as PartCode | undefined;
     if (part) onPickPart?.(part);
   }, [mode, onPickPart]);
@@ -202,7 +220,10 @@ function ShoeRig({ url, parts, colors, mode, activePart, onPickPart, onLoaded, s
         <group
           onPointerMove={handleMove}
           onPointerOut={handleOut}
-          onPointerDown={handleClick}
+          onPointerDown={handleDown}
+          onClick={handleClick}
+          onPointerOver={() => { document.body.style.cursor = mode === 'customize' ? 'pointer' : 'grab'; }}
+          onPointerLeave={() => { document.body.style.cursor = ''; }}
         >
           <primitive object={wrapper} />
         </group>
@@ -244,7 +265,7 @@ function ShoeRig({ url, parts, colors, mode, activePart, onPickPart, onLoaded, s
  * ------------------------------------------------------------------------- */
 
 export default function ShoeViewer({
-  url, parts, colors, mode, activePart, onPickPart, onLoaded, onError, spin,
+  url, parts, colors, mode, activePart, onPickPart, onLoaded, onError, spin, targetHeight,
 }: {
   url: string;
   parts: PartCode[];
@@ -255,6 +276,7 @@ export default function ShoeViewer({
   onLoaded?: (info: { loadMs: number; meshCount: number }) => void;
   onError?: (message: string) => void;
   spin?: boolean;
+  targetHeight?: number;
 }) {
   const [failed, setFailed] = useState<string | null>(null);
 
@@ -272,7 +294,7 @@ export default function ShoeViewer({
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-8 text-center">
         <p className="text-sm text-muted">نمایش سه‌بعدی در این مرورگر پشتیبانی نمی‌شود — تصاویر محصول نمایش داده می‌شود.</p>
-        <img src="/models/hero/fallback.jpg" alt="" className="max-h-64 rounded-lg object-contain" />
+        <img src="/models/hero/crimson-1.png" alt="" className="max-h-64 rounded-lg object-contain" />
       </div>
     );
   }
@@ -300,6 +322,7 @@ export default function ShoeViewer({
           onPickPart={onPickPart}
           onLoaded={onLoaded}
           spin={spin}
+          targetHeight={targetHeight}
         />
       </Suspense>
     </Canvas>

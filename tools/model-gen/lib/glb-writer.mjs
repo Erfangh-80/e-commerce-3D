@@ -68,7 +68,11 @@ export function writeGLB(parts, materials) {
 
     const posView = pushBufferView(pos, 34962);
     const nrmView = pushBufferView(nrm, 34962);
-    const uvView = pushBufferView(uv, 34962);
+    // Only emit a UV set when there is real data. An empty Float32Array would
+    // create a zero-length bufferView, which is invalid glTF; GLTFLoader then
+    // throws and the entire model fails to load.
+    const hasUv = uv.length > 0;
+    const uvView = hasUv ? pushBufferView(uv, 34962) : -1;
 
     const vertexCount = pos.length / 3;
     let indices = part.indices;
@@ -82,9 +86,11 @@ export function writeGLB(parts, materials) {
     const nrmAcc = json.accessors.push({
       bufferView: nrmView, componentType: 5126, count: vertexCount, type: 'VEC3',
     }) - 1;
-    const uvAcc = json.accessors.push({
-      bufferView: uvView, componentType: 5126, count: vertexCount, type: 'VEC2',
-    }) - 1;
+    const uvAcc = hasUv
+      ? json.accessors.push({
+        bufferView: uvView, componentType: 5126, count: vertexCount, type: 'VEC2',
+      }) - 1
+      : undefined;
     const idxAcc = json.accessors.push({
       bufferView: idxView, componentType: use32 ? 5125 : 5123, count: indices.length, type: 'SCALAR',
     }) - 1;
@@ -92,7 +98,11 @@ export function writeGLB(parts, materials) {
     const meshIndex = json.meshes.push({
       name: part.name,
       primitives: [{
-        attributes: { POSITION: posAcc, NORMAL: nrmAcc, TEXCOORD_0: uvAcc },
+        attributes: {
+          POSITION: posAcc,
+          NORMAL: nrmAcc,
+          ...(uvAcc !== undefined ? { TEXCOORD_0: uvAcc } : {}),
+        },
         indices: idxAcc,
         material: part.material,
         mode: 4,
@@ -134,15 +144,38 @@ export function readGLB(buf) {
   const binStart = 20 + jsonLen + 8;
   const bin = buf.slice(binStart);
 
+  // Strict, spec-following accessor reader. It refuses to read past the end of
+  // its bufferView: the previous version trusted `count` blindly and happily
+  // fabricated UV data out of whatever bytes followed a zero-length view, which
+  // masked the invalid-glTF bug for weeks.
   const readAccessor = (index) => {
     const acc = json.accessors[index];
+    if (acc.bufferView === undefined) throw new Error(`accessor ${index} has no bufferView`);
     const bv = json.bufferViews[acc.bufferView];
-    const comps = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[acc.type];
+    const comps = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }[acc.type];
     const Ctor = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array }[acc.componentType];
-    const start = binStart + bv.byteOffset;
-    const byteLen = acc.count * comps * Ctor.BYTES_PER_ELEMENT;
-    const copy = Buffer.from(bin.slice(start - binStart, start - binStart + byteLen));
-    return new Ctor(copy.buffer, copy.byteOffset, acc.count * comps);
+    if (!Ctor) throw new Error(`accessor ${index}: unsupported componentType ${acc.componentType}`);
+    if (!bv.byteLength) throw new Error(`accessor ${index}: bufferViews[${acc.bufferView}] has length 0 (invalid glTF)`);
+    const elem = comps * Ctor.BYTES_PER_ELEMENT;
+    const stride = bv.byteStride ?? elem;
+    const needed = (acc.count - 1) * stride + elem + (acc.byteOffset ?? 0);
+    if (needed > bv.byteLength) {
+      throw new Error(`accessor ${index}: needs ${needed}B, bufferViews[${acc.bufferView}] holds ${bv.byteLength}B`);
+    }
+    const copy = Buffer.from(bin.slice(bv.byteOffset + (acc.byteOffset ?? 0), bv.byteOffset + (acc.byteOffset ?? 0) + needed));
+    if (stride === elem) return new Ctor(copy.buffer, copy.byteOffset, acc.count * comps);
+    // de-interleave strided vertex data
+    const outArr = new Ctor(acc.count * comps);
+    for (let i = 0; i < acc.count; i++) {
+      const src = i * stride;
+      for (let c = 0; c < comps; c++) {
+        const off = src + c * Ctor.BYTES_PER_ELEMENT;
+        outArr[i * comps + c] = Ctor === Float32Array
+          ? copy.readFloatLE(off)
+          : (Ctor === Uint16Array ? copy.readUInt16LE(off) : copy.readUInt32LE(off));
+      }
+    }
+    return outArr;
   };
 
   const parts = [];
@@ -153,7 +186,12 @@ export function readGLB(buf) {
         material: json.materials[prim.material]?.name ?? 'default',
         positions: Array.from(readAccessor(prim.attributes.POSITION)),
         normals: prim.attributes.NORMAL !== undefined ? Array.from(readAccessor(prim.attributes.NORMAL)) : [],
-        uvs: prim.attributes.TEXCOORD_0 !== undefined ? Array.from(readAccessor(prim.attributes.TEXCOORD_0)) : [],
+        // legacy files have a TEXCOORD_0 accessor pointing at a zero-length view;
+        // treat that as "no UVs" so old assets can still be rebuilt and deleted
+        uvs: prim.attributes.TEXCOORD_0 !== undefined
+          && json.bufferViews[json.accessors[prim.attributes.TEXCOORD_0].bufferView]?.byteLength
+          ? Array.from(readAccessor(prim.attributes.TEXCOORD_0))
+          : [],
         indices: Array.from(readAccessor(prim.indices)),
       });
     }
