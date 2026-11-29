@@ -190,11 +190,11 @@ export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; p
   const activeColor = colors[activePart] ?? '#ffffff';
 
   return (
-    <section className="container-page grid gap-8 pb-24 pt-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-12">
+    <section className="container-page grid gap-8 pb-24 pt-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
       {/* ---------------------------------------------------------- stage */}
       <div className="min-w-0">
-        <div ref={stageRef} className="relative overflow-hidden rounded-xl border border-line bg-stage stage-grid">
-          <div className="relative aspect-[4/3] w-full">
+        <div ref={stageRef} className="relative overflow-hidden rounded-xl border border-line bg-stage stage-grid lg:sticky lg:top-20">
+          <div className="relative aspect-[4/3] w-full lg:aspect-[4/3.4]">
             <div className="absolute inset-0">
               {gallery !== '3d' && (
                 <img
@@ -336,7 +336,7 @@ export default function ProductStudio({ lang = 'fa', product }: { lang?: Lang; p
 
       {/* -------------------------------------------------------- controls */}
       <div className="min-w-0">
-        <div className="rounded-xl border border-line bg-white p-5">
+        <div className="rounded-xl border border-line bg-white p-5 lg:p-6">
           <div className="flex items-baseline justify-between">
             <h1 className="text-title text-ink">{product.name[lang]}</h1>
             <span className="font-mono text-sm text-muted">{designCode.slice(0, 14)}…</span>

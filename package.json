@@ -12,7 +12,8 @@
     "gen:images": "node scripts/render-catalog.mjs",
     "test": "node --experimental-strip-types tests/cart.test.mjs",
     "shot": "node tools/shots/shot.mjs",
-    "shot:libs": "node tools/shots/setup-libs.mjs"
+    "shot:libs": "node tools/shots/setup-libs.mjs",
+    "test:e2e": "node tools/shots/flow.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.14",
